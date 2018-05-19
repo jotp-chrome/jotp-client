@@ -1,0 +1,250 @@
+{
+    "extName": {
+        "message": "Authentifikator",
+        "description": "Extension Name."
+    },
+    "extShortName": {
+        "message": "Authenticator",
+        "description": "Extension Short Name."
+    },
+    "extDesc": {
+        "message": "Die Authenticator Erweiterung generiert Zwei-Faktor-Authentifizierung Codes in Ihrem Browser.",
+        "description": "Extension Description."
+    },
+    "added": {
+        "message": " wurde hinzugefügt.",
+        "description": "Added Account."
+    },
+    "errorqr": {
+        "message": "Fehler beim Erkennen des QR Codes.",
+        "description": "QR Error."
+    },
+    "errorsecret": {
+        "message": "Schlüssel-Fehler. Nur Base32(A-Z, 2-7 und =)- und HEX(0-9 und A-F)-Schlüssel sind unterstützt. Ihr Schlüssel ist: ",
+        "description": "Secret Error."
+    },
+    "add_qr": {
+        "message": "QR Code scannen",
+        "description": "Scan QR Code."
+    },
+    "add_secret": {
+        "message": "Manuelle Eingabe",
+        "description": "Manual Entry."
+    },
+    "close": {
+        "message": "Schließen",
+        "description": "Close."
+    },
+    "ok": {
+        "message": "Ok",
+        "description": "OK."
+    },
+    "yes": {
+        "message": "Ja",
+        "description": "Yes."
+    },
+    "no": {
+        "message": "Nein",
+        "description": "No."
+    },
+    "account": {
+        "message": "Konto",
+        "description": "Account."
+    },
+    "accountName": {
+        "message": "Kontoname",
+        "description": "Account Name."
+    },
+    "issuer": {
+        "message": "Aussteller",
+        "description": "Issuer."
+    },
+    "secret": {
+        "message": "Schlüssel",
+        "description": "Secret."
+    },
+    "updateSuccess": {
+        "message": "Erfolgreich.",
+        "description": "Update Success."
+    },
+    "updateFailure": {
+        "message": "Fehler.",
+        "description": "Update Failure."
+    },
+    "about": {
+        "message": "Über",
+        "description": "About."
+    },
+    "export_import": {
+        "message": "Exportieren / Importieren",
+        "description": "Export and Import."
+    },
+    "settings": {
+        "message": "Einstellungen",
+        "description": "Settings."
+    },
+    "security": {
+        "message": "Sicherheit",
+        "description": "Security."
+    },
+    "current_phrase": {
+        "message": "Aktuelles Kennwort",
+        "description": "Current Passphrase."
+    },
+    "new_phrase": {
+        "message": "Neues Kennwort",
+        "description": "New Passphrase."
+    },
+    "phrase": {
+        "message": "Kennwort",
+        "description": "Passphrase."
+    },
+    "confirm_phrase": {
+        "message": "Kennwort bestätigen",
+        "description": "Confirm Passphrase."
+    },
+    "confirm_delete": {
+        "message": "Sind Sie sicher, dass Sie diesen Schlüssel löschen wollen? Diese Aktion kann nicht rückgängig gemacht werden.",
+        "description": "Remove entry confirmation"
+    },
+    "security_warning": {
+        "message": "Dieses Passwort wird für die Verschlüsselung ihrer Schlüssel benutzt werden. Niemand kann ihnen helfen, wenn Sie dieses Passwort vergessen.",
+        "description": "Passphrase Warning."
+    },
+    "update": {
+        "message": "Aktualisieren",
+        "description": "Update."
+    },
+    "phrase_incorrect": {
+        "message": "Sie können kein neues Konto hinzufügen oder Daten exportieren, solange nicht alle Konten entschlüsselt sind. Bitte geben Sie das richtige Passwort ein, bevor Sie fortfahren.",
+        "description": "Passphrase Incorrect."
+    },
+    "phrase_not_match": {
+        "message": "Kennwort stimmt nicht überein.",
+        "description": "Passphrase Not Match."
+    },
+    "encrypted": {
+        "message": "Verschlüsselt",
+        "description": "Encrypted."
+    },
+    "copied": {
+        "message": "Kopiert",
+        "description": "Copied."
+    },
+    "feedback": {
+        "message": "Feedback",
+        "description": "Feedback."
+    },
+    "translate": {
+        "message": "Übersetzen",
+        "description": "Translate."
+    },
+    "source": {
+        "message": "Quellcode",
+        "description": "Source Code."
+    },
+    "passphrase_info": {
+        "message": "Kennwort eingeben um Kontoinformationen zu entschlüsseln.",
+        "description": "Passphrase Info"
+    },
+    "sync_clock": {
+        "message": "Zeitgeber mit Google synchronisieren",
+        "description": "Sync Clock"
+    },
+    "remember_phrase": {
+        "message": "Kennwort speichern",
+        "description": "Remember Passphrase"
+    },
+    "clock_too_far_off": {
+        "message": "Achtung! Ihre lokale Uhrzeit hat eine zu große Abweichung, bitte beheben bevor Sie fortfahren.",
+        "description": "Local Time is Too Far Off"
+    },
+    "remind_backup": {
+        "message": "Haben Sie ein Backup ihrer geheimen Schlüssel? Warten Sie nicht mit dem Erstellen bevor es zu spät ist!",
+        "description": "Remind Backup"
+    },
+    "capture_failed": {
+        "message": "Aufnahme fehlgeschlagen, bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
+        "description": "Capture Failed"
+    },
+    "based_on_time": {
+        "message": "Zeitbasiert",
+        "description": "Time Based"
+    },
+    "based_on_counter": {
+        "message": "Zählerbasiert",
+        "description": "Counter Based"
+    },
+    "resize_popup_page": {
+        "message": "Ändern der Pop-Up Größe",
+        "description": "Resize Popup Page"
+    },
+    "scale": {
+        "message": "Skalierung",
+        "description": "Scale"
+    },
+    "export_info": {
+        "message": "Warnung: Alle Sicherungen sind unverschlüsselt! Wollen Sie ein Konto zu einer anderen App hinzufügen? Fahren Sie mit dem Mauszeiger über den oberen, rechten Teil des Kontos und drücken Sie die versteckte Schaltfläche.",
+        "description": "Export menu info text"
+    },
+    "download_backup": {
+        "message": "Sicherungsdatei herunterladen",
+        "description": "Download backup file."
+    },
+    "import_backup": {
+        "message": "Backup importieren",
+        "description": "Import backup."
+    },
+    "import_backup_file": {
+        "message": "Sicherungsdatei importieren",
+        "description": "Import backup file."
+    },
+    "import_backup_code": {
+        "message": "Text-Sicherungsdatei importieren",
+        "description": "Import backup code."
+    },
+    "dropbox_backup": {
+        "message": "Automatische Sicherung in Dropbox",
+        "description": "Auto backup to Dropbox."
+    },
+    "dropbox_code": {
+        "message": "Dropbox-Code",
+        "description": "Dropbox code."
+    },
+    "dropbox_token": {
+        "message": "Dropbox-Token",
+        "description": "Dropbox token."
+    },
+    "dropbox_authorization": {
+        "message": "Einloggen in Dropbox",
+        "description": "Dropbox authorization."
+    },
+    "show_all_entries": {
+        "message": "Alle Einträge anzeigen",
+        "description": "Show all entries."
+    },
+    "dropbox_risk": {
+        "message": "Vorsicht: Sicherungen, die in Dropbox gespeichert werden, sind nicht verschlüsselt. Benutzung auf eigene Gefahr.",
+        "description": "Dropbox backup risk warning."
+    },
+    "import_error_password": {
+        "message": "Sie müssen das richtige Passwort angeben um Sicherungsdateien zu importieren.",
+        "description": "Error password warning when import backups."
+    },
+    "local_passphrase_warning": {
+        "message": "Ihr Passwort wird lokal gespeichert, bitte ändern Sie es sofort im Sicherheitsmenü.",
+        "description": "localStorage password warning."
+    },
+    "dropbox_logout": {
+        "message": "Aus Dropbox ausloggen",
+        "description": "Dropbox logout."
+    },
+    "remove": {
+        "message": "Löschen",
+        "description": "Remove password."
+    },
+    "download_enc_backup": {
+        "message": "Download Password-Protected Backup",
+        "description": "Download Encrypted Backup"
+    }
+}
