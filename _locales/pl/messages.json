@@ -321,5 +321,11 @@
     },
     "invalid": {
         "message": "Niepoprawne"
+    },
+    "digits": {
+        "message": "Cyfry"
+    },
+    "algorithm": {
+        "message": "Algorytm"
     }
 }
