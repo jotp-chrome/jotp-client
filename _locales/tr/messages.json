@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Kimlik Doğrulayıcı",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Kimlik Doğrulayıcı",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Kimlik Doğrulayıcı, tarayıcınızda iki faktörlü kimlik doğrulama kodları oluşturur.",
+    "message": "JOTP, tarayıcınızda iki faktörlü kimlik doğrulama kodları oluşturur.",
     "description": "Extension Description."
   },
   "added": {

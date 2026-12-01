@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator generează coduri de verificare pentru al doilea pas în browserul tău.",
+    "message": "JOTP generează coduri de verificare pentru al doilea pas în browserul tău.",
     "description": "Extension Description."
   },
   "added": {

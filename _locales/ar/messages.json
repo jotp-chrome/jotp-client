@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "الموثق",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "المدقق",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {

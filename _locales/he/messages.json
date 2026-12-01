@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "מאמת",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "מאמת",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "המאמת מחולל קודי אימות דו שלבי ישירות מהדפדפן.",
+    "message": "הJOTP מחולל קודי אימות דו שלבי ישירות מהדפדפן.",
     "description": "Extension Description."
   },
   "added": {

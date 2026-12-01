@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Удостоверител",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Удостоверяване",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Удостоверителя генерира 2-фактурна защита, за вашият браузър.",
+    "message": "JOTPя генерира 2-фактурна защита, за вашият браузър.",
     "description": "Extension Description."
   },
   "added": {

@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Autentifikatorius",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Autentifikatorius",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Autentifikatorius generuoja dviejų veiksnių autentifikavimo kodus naršyklėje.",
+    "message": "JOTP generuoja dviejų veiksnių autentifikavimo kodus naršyklėje.",
     "description": "Extension Description."
   },
   "added": {

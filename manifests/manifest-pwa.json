@@ -1,9 +1,13 @@
 {
   "scope": "/",
-  "icons": [{
-    "src": "/images/icon.svg",
-    "type": "image/svg+xml",
-    "sizes": "any",
-    "purpose": "any maskable"
-  }]
+  "icons": [
+    {
+      "src": "/images/icon128.png",
+      "type": "image/png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "name": "JOTP",
+  "short_name": "JOTP"
 }

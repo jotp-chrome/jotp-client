@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator genera codis d'autenticació en dos passos al vostre navegador.",
+    "message": "JOTP genera codis d'autenticació en dos passos al vostre navegador.",
     "description": "Extension Description."
   },
   "added": {

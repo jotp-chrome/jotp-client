@@ -220,6 +220,7 @@ export async function getEntryDataFromOTPAuthPerLine(importCode: string) {
       continue;
     } else {
       let secret = "";
+      let counter = 0;
       let account: string | undefined;
       let issuer: string | undefined;
       let algorithm: string | undefined;
@@ -249,12 +250,12 @@ export async function getEntryDataFromOTPAuthPerLine(importCode: string) {
             issuer = parameter[1];
           }
           issuer = issuer.replace(/\+/g, " ");
-        } /* else if (parameter[0].toLowerCase() === "counter") {
-          let counter = Number(parameter[1]);
-          counter = isNaN(counter) || counter < 0 ? 0 : counter;
-        } */ else if (
-          parameter[0].toLowerCase() === "period"
-        ) {
+        } else if (parameter[0].toLowerCase() === "counter") {
+          const value = Number(parameter[1]);
+          if (Number.isSafeInteger(value) && value >= 0) {
+            counter = value;
+          }
+        } else if (parameter[0].toLowerCase() === "period") {
           period = Number(parameter[1]);
           period =
             isNaN(period) || period < 0 || period > 60 || 60 % period !== 0
@@ -301,7 +302,7 @@ export async function getEntryDataFromOTPAuthPerLine(importCode: string) {
           type,
           encrypted: false,
           index: 0,
-          counter: 0,
+          counter,
           pinned: false,
         };
         if (period) {

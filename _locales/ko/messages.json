@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "인증 도구",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "인증 도구",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "인증 도구는 브라우저에서 2단계 인증 코드를 생성합니다.",
+    "message": "JOTP는 브라우저에서 2단계 인증 코드를 생성합니다.",
     "description": "Extension Description."
   },
   "added": {

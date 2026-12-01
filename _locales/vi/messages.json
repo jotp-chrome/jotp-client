@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Trình xác thực",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator tạo mã xác thực hai yếu tố trong trình duyệt của bạn",
+    "message": "JOTP tạo mã xác thực hai yếu tố trong trình duyệt của bạn",
     "description": "Extension Description."
   },
   "added": {

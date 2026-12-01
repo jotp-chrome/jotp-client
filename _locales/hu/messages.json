@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Hitelesítő",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Hitelesítő",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "A Hitelesítő kétlépcsős ellenőrző kódokat generál a böngészőben.",
+    "message": "A JOTP kétlépcsős ellenőrző kódokat generál a böngészőben.",
     "description": "Extension Description."
   },
   "added": {

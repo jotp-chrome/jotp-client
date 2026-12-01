@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator genererar 2-stegs verifieringskoder i din webbläsare.",
+    "message": "JOTP genererar 2-stegs verifieringskoder i din webbläsare.",
     "description": "Extension Description."
   },
   "added": {

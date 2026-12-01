@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "অথেন্টিকেটর",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "অথেন্টিকেটর",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "অথেন্টিকেটর আপনার ব্রাউজারে টু-ফ্যাক্টর অথেন্টিকেশন কোড উৎপন্ন করে।",
+    "message": "JOTP আপনার ব্রাউজারে টু-ফ্যাক্টর অথেন্টিকেশন কোড উৎপন্ন করে।",
     "description": "Extension Description."
   },
   "added": {

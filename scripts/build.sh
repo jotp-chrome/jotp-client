@@ -2,11 +2,15 @@
 
 # Extension build script
 # Syntax:
-#   build.sh <platform>
+#   build.sh <platform> [--production]
 # Platforms:
 #   'chrome', 'firefox', 'edge', 'test', or 'prod'
 
 PLATFORM=$1
+PRODUCTION=
+if [[ $PLATFORM == "prod" || $2 == "--production" ]]; then
+    PRODUCTION=true
+fi
 REMOTE=$(git config --get remote.origin.url)
 CREDS=$(cat ./src/models/credentials.ts | tr -d '\n')
 CREDREGEX='^.*".+".*".+".*".+".*".+".*".+".*$'
@@ -22,15 +26,15 @@ echo "Removing old build files..."
 rm -rf build dist
 rm -rf firefox chrome edge release test
 echo "Checking style..."
-if ./node_modules/.bin/prettier --check $STYLEFILES 1> /dev/null ; then
+if ./node_modules/.bin/prettier --check --ignore-unknown $STYLEFILES 1> /dev/null ; then
     true
 else
-    ./node_modules/.bin/prettier --check $STYLEFILES --write
+    ./node_modules/.bin/prettier --check --ignore-unknown $STYLEFILES --write
 fi
 
 ./node_modules/.bin/eslint . --ext .js,.ts
 
-if ! [[ $CREDS =~ $CREDREGEX ]] ; then
+if [[ $PLATFORM != "chrome" ]] && ! [[ $CREDS =~ $CREDREGEX ]] ; then
     if [[ $PLATFORM = "prod" ]]; then
         echo -e "\e[7m\033[33mError: Missing info in credentials.ts\033[0m"
         exit 1
@@ -39,7 +43,7 @@ if ! [[ $CREDS =~ $CREDREGEX ]] ; then
     fi
 fi
 
-if ! [[ $REMOTE = *"https://github.com/Authenticator-Extension/Authenticator.git"* || $REMOTE = *"git@github.com:Authenticator-Extension/Authenticator.git"* || $CI ]] ; then
+if [[ $PLATFORM != "chrome" ]] && ! [[ $REMOTE = *"https://github.com/Authenticator-Extension/Authenticator.git"* || $REMOTE = *"git@github.com:Authenticator-Extension/Authenticator.git"* || $CI ]] ; then
     echo
     echo -e "\e[7m\033[33mNotice\033[0m"
     echo
@@ -51,7 +55,7 @@ if ! [[ $REMOTE = *"https://github.com/Authenticator-Extension/Authenticator.git
 fi
 
 echo "Compiling..."
-if [[ $PLATFORM = "prod" ]]; then
+if [[ $PRODUCTION ]]; then
     ./node_modules/webpack-cli/bin/cli.js --config webpack.prod.js
 elif [[ $PLATFORM = "test" ]]; then
     ./node_modules/webpack-cli/bin/cli.js --config webpack.dev.js
@@ -62,7 +66,7 @@ fi
 ./node_modules/sass/sass.js sass:css
 cp ./sass/DroidSansMono.woff2 ./sass/mocha.css ./css/
 
-if [[ $PLATFORM = "prod" ]]; then
+if [[ $PRODUCTION ]]; then
     echo "Generating licenses file..."
     ./node_modules/.bin/npm-license-generator \
         --out-path ./view/licenses.html \

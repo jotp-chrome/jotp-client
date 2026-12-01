@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Autentifikuesi",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Autentifikuesi",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Autentifikuesi gjeneron kode autentifikimi me 2 faktorë në shletuesin tuaj.",
+    "message": "JOTP gjeneron kode autentifikimi me 2 faktorë në shletuesin tuaj.",
     "description": "Extension Description."
   },
   "added": {

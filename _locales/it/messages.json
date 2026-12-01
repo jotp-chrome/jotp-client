@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator genera codici di verifica a due fattori nel tuo browser.",
+    "message": "JOTP genera codici di verifica a due fattori nel tuo browser.",
     "description": "Extension Description."
   },
   "added": {

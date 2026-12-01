@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Autentikaator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Autentikaator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Autentikaator genereerib teie brauseris mitmikautentimise koode.",
+    "message": "JOTP genereerib teie brauseris mitmikautentimise koode.",
     "description": "Extension Description."
   },
   "added": {

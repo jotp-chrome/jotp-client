@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "Authentication",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authentication",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {

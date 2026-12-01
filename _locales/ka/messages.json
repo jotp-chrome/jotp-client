@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "აუთენთიფიკატორი",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "აუთენთიფიკატორი",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "აუთენთიფიკატორი აგენერირებს ორფაქტორიან აუთენთიფიკაციის კოდებს თქვენს ბრაუზერში.",
+    "message": "JOTP აგენერირებს ორფაქტორიან აუთენთიფიკაციის კოდებს თქვენს ბრაუზერში.",
     "description": "Extension Description."
   },
   "added": {

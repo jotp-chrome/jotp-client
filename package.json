@@ -1,11 +1,13 @@
 {
-  "name": "authenticator-extension",
-  "version": "0.1.0",
-  "description": "Authenticator generates 2-Step Verification codes in your browser.",
+  "name": "jotp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JOTP (Jancee’s OTP) generates two-step verification codes in Chrome.",
   "scripts": {
     "compile": "bash scripts/build.sh firefox",
     "dev:chrome": "npm run pretest && webpack --config ./webpack.watch.js",
     "chrome": "bash scripts/build.sh chrome",
+    "chrome:store": "bash scripts/build.sh chrome --production",
     "firefox": "bash scripts/build.sh firefox",
     "edge": "bash scripts/build.sh edge",
     "prod": "bash scripts/build.sh prod",
@@ -14,14 +16,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Authenticator-Extension/Authenticator.git"
+    "url": "git+https://github.com/jancee/jancee-chrome-authenticator.git"
   },
   "author": "Authenticator Extension",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Authenticator-Extension/Authenticator/issues"
+    "url": "https://github.com/jancee/jancee-chrome-authenticator/issues"
   },
-  "homepage": "https://github.com/Authenticator-Extension/Authenticator#readme",
+  "homepage": "https://github.com/jancee/jancee-chrome-authenticator#readme",
   "devDependencies": {
     "@types/argon2-browser": "^1.18.1",
     "@types/chai": "^4.2.14",
@@ -42,7 +44,7 @@
     "fork-ts-checker-webpack-plugin": "^6.5.3",
     "lodash": "^4.17.21",
     "mocha": "^10.2.0",
-    "npm-license-generator": "^1.1.0",
+    "npm-license-generator": "^2.0.0",
     "nyc": "^15.1.0",
     "prettier": "2.2.1",
     "process": "^0.11.10",

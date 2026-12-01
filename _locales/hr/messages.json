@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Autentifikator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Autentifikator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Autentifikator generira dvofaktorske autentifikacijske kodove u tvom pregledniku.",
+    "message": "JOTP generira dvofaktorske autentifikacijske kodove u tvom pregledniku.",
     "description": "Extension Description."
   },
   "added": {

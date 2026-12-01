@@ -463,7 +463,14 @@ export class EntryStorage {
         continue;
       }
 
+      const rawType = data[hash].type;
       const rawAlgorithm = data[hash].algorithm;
+      const type = Number(rawType) || OTPType[rawType as keyof typeof OTPType];
+      const algorithm =
+        Number(rawAlgorithm) ||
+        OTPAlgorithm[
+          String(rawAlgorithm).toUpperCase() as keyof typeof OTPAlgorithm
+        ];
       const entryData: {
         account: string;
         encrypted: false;
@@ -478,7 +485,7 @@ export class EntryStorage {
         algorithm: OTPAlgorithm;
         pinned: boolean;
       } = {
-        type: (parseInt(data[hash].type) as OTPType) || OTPType[OTPType.totp],
+        type: typeof type === "number" && OTPType[type] ? type : OTPType.totp,
         index: data[hash].index || 0,
         issuer: data[hash].issuer || "",
         account: data[hash].account || "",
@@ -487,9 +494,10 @@ export class EntryStorage {
         counter: data[hash].counter || 0,
         period: data[hash].period || 30,
         digits: data[hash].digits || 6,
-        algorithm: rawAlgorithm
-          ? (parseInt(rawAlgorithm) as OTPAlgorithm)
-          : OTPAlgorithm.SHA1,
+        algorithm:
+          typeof algorithm === "number" && OTPAlgorithm[algorithm]
+            ? algorithm
+            : OTPAlgorithm.SHA1,
         pinned: data[hash].pinned || false,
         hash: data[hash].hash || hash,
       };
@@ -501,11 +509,6 @@ export class EntryStorage {
       // If invalid digits, then use default.
       if (entryData.digits > 10 || entryData.digits < 1) {
         entryData.digits = 6;
-      }
-
-      // If invalid algorithm, then use default
-      if (!OTPAlgorithm[entryData.algorithm]) {
-        entryData.algorithm = OTPAlgorithm.SHA1;
       }
 
       if (/^(blz-|bliz-)/.test(entryData.secret)) {

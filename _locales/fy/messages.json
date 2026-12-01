@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Authenticator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Authenticator generearret 2-stapsferifikaasjekoades yn jo browser.",
+    "message": "JOTP generearret 2-stapsferifikaasjekoades yn jo browser.",
     "description": "Extension Description."
   },
   "added": {

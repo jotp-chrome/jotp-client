@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Autentifikator",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Autentifikator",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Autentifikator brauzerińizde eki faktorlı autentifikaciya kodların payda etedi.",
+    "message": "JOTP brauzerińizde eki faktorlı autentifikaciya kodların payda etedi.",
     "description": "Extension Description."
   },
   "added": {

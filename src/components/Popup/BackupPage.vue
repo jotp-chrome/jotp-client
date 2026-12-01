@@ -102,7 +102,7 @@ export default Vue.extend({
       return !isSafari;
     },
     isBackupServiceSupported: function () {
-      return !isSafari;
+      return !isSafari && Boolean(chrome.identity);
     },
   },
   methods: {

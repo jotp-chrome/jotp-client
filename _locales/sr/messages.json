@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Аутентификатор",
+    "message": "JOTP",
     "description": "Extension Name."
   },
   "extShortName": {
-    "message": "Аутентификатор",
+    "message": "JOTP",
     "description": "Extension Short Name."
   },
   "extDesc": {
-    "message": "Аутентификатор генерише кодове за приступ у два степена.",
+    "message": "JOTP генерише кодове за приступ у два степена.",
     "description": "Extension Description."
   },
   "added": {
