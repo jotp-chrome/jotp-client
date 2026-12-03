@@ -1,0 +1,49 @@
+.private-sync {
+  max-width: 35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #c7c7c7;
+
+  form > label {
+    display: block;
+    margin-top: 0.8rem;
+  }
+
+  form input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0.3em;
+    font: inherit;
+  }
+
+  &-key,
+  &-actions {
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      white-space: nowrap;
+    }
+  }
+
+  &-actions {
+    margin-top: 0.55rem;
+  }
+
+  &-sharing {
+    margin: 1rem 0;
+
+    > button {
+      margin-top: 0.55rem;
+    }
+  }
+
+  &-endpoint,
+  &-conflicts li {
+    overflow-wrap: anywhere;
+  }
+
+  &-conflicts li + li {
+    margin-top: 0.7rem;
+  }
+}

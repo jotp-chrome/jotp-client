@@ -1,198 +1,43 @@
 import { Encryption } from "./encryption";
 import { OTPEntry, OTPType, OTPAlgorithm, CodeState } from "./otp";
-import { StorageLocation, UserSettings } from "./settings";
+import { ensureLocalVault } from "./settings";
 import { DataType } from "./otp";
+import { withEntryStorageLock } from "./entry-storage-lock";
+import { isKey, isOldKey, isStoredEntry } from "./entry-record";
+
+export { isOldKey } from "./entry-record";
+
 export class BrowserStorage {
-  private static async getStorageLocation(): Promise<StorageLocation> {
-    await UserSettings.updateItems();
-    const managedLocation = await ManagedStorage.get<StorageLocation>(
-      "storageArea"
-    );
-    if (
-      managedLocation === StorageLocation.Sync ||
-      managedLocation === StorageLocation.Local
-    ) {
-      return new Promise((resolve) => {
-        if (UserSettings.items.storageLocation !== managedLocation) {
-          UserSettings.items.storageLocation = managedLocation;
-          UserSettings.commitItems();
-        }
-        resolve(managedLocation);
-        return;
-      });
-    } else if (
-      UserSettings.items.storageLocation !== StorageLocation.Sync &&
-      UserSettings.items.storageLocation !== StorageLocation.Local
-    ) {
-      return new Promise((resolve, reject) => {
-        let amountSync: number;
-        let amountLocal: number;
-        chrome.storage.local.get((local) => {
-          amountLocal = Object.keys(local).length;
-          if (local.LocalStorage) {
-            amountLocal--;
-          }
-          try {
-            chrome.storage.sync.get((sync) => {
-              amountSync = Object.keys(sync).length;
-              // If storage location can't be found try to auto-detect storage
-              // location
-              if (amountLocal > amountSync && amountSync === 0) {
-                UserSettings.items.storageLocation = StorageLocation.Local;
-              } else if (amountLocal < amountSync && amountLocal === 0) {
-                UserSettings.items.storageLocation = StorageLocation.Sync;
-              } else {
-                // Use default
-                UserSettings.items.storageLocation = StorageLocation.Sync;
-              }
-              UserSettings.commitItems();
-              resolve(UserSettings.items.storageLocation);
-              return;
-            });
-          } catch (error) {
-            reject(error);
-            return;
-          }
-        });
-      });
-    } else {
-      return new Promise((resolve) => {
-        resolve(UserSettings.items.storageLocation || StorageLocation.Sync);
-        return;
-      });
+  static async get(): Promise<Record<string, OTPStorage>> {
+    await ensureLocalVault();
+    const records: [string, OTPStorage][] = [];
+    for (const [id, value] of Object.entries(
+      await chrome.storage.local.get()
+    )) {
+      if (isStoredEntry(value)) records.push([id, value]);
     }
-  }
-
-  // TODO: promise this
-  static async get() {
-    const storageLocation = await this.getStorageLocation();
-    const removeOtherData = function (items: Record<string, unknown>): void {
-      delete items.key;
-      delete items.LocalStorage;
-
-      for (const itemId in items) {
-        const item = items[itemId];
-
-        if (
-          item !== null &&
-          typeof item === "object" &&
-          "dataType" in item &&
-          item.dataType === "Key"
-        ) {
-          delete items[itemId];
-        }
-      }
-    };
-
-    let items = {} as { [key: string]: OTPStorage };
-
-    if (storageLocation === "local") {
-      items = await chrome.storage.local.get();
-    } else if (storageLocation === "sync") {
-      items = await chrome.storage.sync.get();
-    }
-
-    removeOtherData(items);
-
-    return items;
+    return Object.fromEntries(records);
   }
 
   static async getKeys(): Promise<OldKey | Key[]> {
-    const storageLocation = await this.getStorageLocation();
-
-    const data = (await chrome.storage[storageLocation].get()) as Record<
-      string,
-      unknown
-    >;
-
-    // Return old key first, so we know to run a migration
-    if (data && typeof data === "object" && "key" in data) {
-      if (isOldKey(data.key)) {
-        return data.key;
-      } else {
-        console.error("'key' is malformed!");
-      }
-    }
-
-    const keys: Key[] = [];
-    if (data && typeof data === "object") {
-      for (const record in data) {
-        const key = data[record];
-        if (isKey(key)) {
-          keys.push(key);
-        }
-      }
-    }
-
-    return keys;
+    await ensureLocalVault();
+    const data = await chrome.storage.local.get();
+    return isOldKey(data.key) ? data.key : Object.values(data).filter(isKey);
   }
 
   static async set(data: object) {
-    const storageLocation = await this.getStorageLocation();
-    if (storageLocation === StorageLocation.Local) {
-      await chrome.storage.local.set(data);
-    } else if (storageLocation === StorageLocation.Sync) {
-      await chrome.storage.sync.set(data);
-    }
-    return;
+    await ensureLocalVault({ finalize: true });
+    await chrome.storage.local.set(data);
   }
 
   static async remove(data: string | string[]) {
-    const storageLocation = await this.getStorageLocation();
-    if (storageLocation === "local") {
-      await chrome.storage.local.remove(data);
-    } else if (storageLocation === "sync") {
-      await chrome.storage.sync.remove(data);
-    }
-    return;
+    await ensureLocalVault();
+    await chrome.storage.local.remove(data);
   }
-
-  // Use for Chrome only.
-  // https://github.com/Authenticator-Extension/Authenticator/issues/412
-  static async clearLogs() {
-    const storageLocation = await this.getStorageLocation();
-    if (storageLocation === "local") {
-      const data = await chrome.storage.local.get();
-      await chrome.storage.local.clear();
-      await chrome.storage.local.set(data);
-    } else if (storageLocation === "sync") {
-      const data = await chrome.storage.sync.get();
-      await chrome.storage.sync.clear();
-      await chrome.storage.sync.set(data);
-    }
-  }
-}
-
-export function isOldKey(key: unknown): key is OldKey {
-  return Boolean(
-    key &&
-      typeof key === "object" &&
-      "enc" in key &&
-      "hash" in key &&
-      key.enc &&
-      key.hash &&
-      typeof key.enc === "string" &&
-      typeof key.hash === "string"
-  );
-}
-
-function isKey(key: unknown): key is Key {
-  return Boolean(
-    key &&
-      typeof key === "object" &&
-      "dataType" in key &&
-      "id" in key &&
-      "salt" in key &&
-      key.dataType === "Key" &&
-      key.id &&
-      key.salt &&
-      typeof key.id === "string" &&
-      typeof key.salt === "string"
-  );
 }
 
 export class EntryStorage {
-  private static getOTPStorageFromEntry(
+  static getOTPStorageFromEntry(
     entry: OTPEntry,
     unencrypted?: boolean
   ): OTPStorage {
@@ -372,85 +217,14 @@ export class EntryStorage {
     }
   }
 
-  static async backupGetExport(encryption: Encryption, encrypted?: boolean) {
-    const _data = await BrowserStorage.get();
-    for (const hash of Object.keys(_data)) {
-      if (
-        hash === "UserSettings" ||
-        (_data[hash] as { dataType: string }).dataType === "Key" ||
-        !this.isValidEntry(_data, hash)
-      ) {
-        delete _data[hash];
-        continue;
-      }
-
-      const entry = _data[hash];
-
-      // TODO: fix this
-      if (entry.dataType === "EncOTPStorage") {
-        continue;
-      }
-
-      // remove unnecessary fields
-      if (
-        !(entry.type === OTPType[OTPType.hotp]) &&
-        !(entry.type === OTPType[OTPType.hhex])
-      ) {
-        delete entry.counter;
-      }
-
-      if (entry.period === 30) {
-        delete entry.period;
-      }
-
-      if (!entry.issuer) {
-        delete entry.issuer;
-      }
-
-      if (!entry.account) {
-        delete entry.account;
-      }
-
-      if (entry.digits === 6) {
-        delete entry.digits;
-      }
-
-      if (entry.algorithm === OTPAlgorithm[OTPAlgorithm.SHA1]) {
-        delete entry.algorithm;
-      }
-
-      delete entry.pinned;
-
-      if (!encrypted) {
-        // decrypt the data to export
-        if (entry.encrypted) {
-          const decryptedSecret = encryption.decryptSecretString(entry.secret);
-          if (decryptedSecret !== entry.secret && decryptedSecret !== null) {
-            entry.secret = decryptedSecret;
-            entry.encrypted = false;
-          }
-        }
-        // we need correct hash
-        if (hash !== entry.hash) {
-          _data[entry.hash] = entry;
-          delete _data[hash];
-        }
-      }
-    }
-    if (encryption.getEncryptionStatus()) {
-      const keys = await BrowserStorage.getKeys();
-      if (isOldKey(keys)) {
-        Object.assign(_data, { key: keys });
-      } else {
-        for (const key of keys) {
-          Object.assign(_data, { [key.id]: key });
-        }
-      }
-    }
-    return _data;
+  static async import(
+    encryption: Encryption,
+    data: { [hash: string]: RawOTPStorage }
+  ) {
+    await withEntryStorageLock(() => this.importEntries(encryption, data));
   }
 
-  static async import(
+  private static async importEntries(
     encryption: Encryption,
     data: { [hash: string]: RawOTPStorage }
   ) {
@@ -561,34 +335,90 @@ export class EntryStorage {
   }
 
   static async add(entry: OTPEntry) {
-    await BrowserStorage.set({
-      [entry.hash]: this.getOTPStorageFromEntry(entry),
-    });
+    await withEntryStorageLock(() =>
+      BrowserStorage.set({ [entry.hash]: this.getOTPStorageFromEntry(entry) })
+    );
   }
 
   static async update(entry: OTPEntry) {
-    let _data = await BrowserStorage.get();
-    if (!Object.prototype.hasOwnProperty.call(_data, entry.hash)) {
-      throw new Error("Entry to change does not exist.");
-    }
-    const storageItem = this.getOTPStorageFromEntry(entry);
-    _data[entry.hash] = storageItem;
-    _data = this.ensureUniqueIndex(_data);
-    await BrowserStorage.set(_data);
+    await withEntryStorageLock(async () => {
+      const data = await BrowserStorage.get();
+      if (!Object.prototype.hasOwnProperty.call(data, entry.hash)) {
+        throw new Error("Entry to change does not exist.");
+      }
+      data[entry.hash] = this.getOTPStorageFromEntry(entry);
+      await BrowserStorage.set(this.ensureUniqueIndex(data));
+    });
   }
 
   static async set(entries: OTPEntry[]) {
-    let _data = await BrowserStorage.get();
+    await withEntryStorageLock(() => this.writeEntries(entries));
+  }
+
+  private static async writeEntries(
+    entries: OTPEntry[],
+    keys: Record<string, Key> = {}
+  ) {
+    const data = await BrowserStorage.get();
     entries.forEach((entry) => {
       const storageItem = this.getOTPStorageFromEntry(entry);
-      _data[entry.hash] = storageItem;
+      data[entry.hash] = storageItem;
     });
-    _data = this.ensureUniqueIndex(_data);
-    await BrowserStorage.set(_data);
+    await BrowserStorage.set({ ...keys, ...this.ensureUniqueIndex(data) });
+  }
+
+  static async replaceEntryEncryption(
+    prepare: (
+      currentEntries: OTPEntry[]
+    ) => {
+      entries: OTPEntry[];
+      keys: Record<string, Key>;
+      removedKeys: string[];
+    }
+  ) {
+    await withEntryStorageLock(async () => {
+      const { entries, keys, removedKeys } = prepare(await this.get());
+      await this.writeEntries(entries, keys);
+      if (removedKeys.length > 0) await BrowserStorage.remove(removedKeys);
+    });
+  }
+
+  static async reorder(entries: OTPEntry[]) {
+    await withEntryStorageLock(async () => {
+      const data = await BrowserStorage.get();
+      const changes: Record<string, OTPStorage> = {};
+      for (const entry of entries) {
+        const current = data[entry.hash];
+        if (this.isOTPStorage(current) && current.index !== entry.index) {
+          changes[entry.hash] = { ...current, index: entry.index };
+        }
+      }
+      if (Object.keys(changes).length) await BrowserStorage.set(changes);
+    });
+  }
+
+  static async updatePresentation(
+    entry: OTPEntry,
+    field: "issuer" | "account" | "pinned"
+  ) {
+    await withEntryStorageLock(async () => {
+      const data = await BrowserStorage.get();
+      if (!this.isOTPStorage(data[entry.hash])) return;
+      const [current] = this.parseEntries({ [entry.hash]: data[entry.hash] });
+      if (entry.encryption) await current.applyEncryption(entry.encryption);
+      if (!current.secret) return;
+      Object.assign(current, { [field]: entry[field] });
+      await BrowserStorage.set({
+        [entry.hash]: this.getOTPStorageFromEntry(current),
+      });
+    });
   }
 
   static async get() {
-    const _data = await BrowserStorage.get();
+    return this.parseEntries(await BrowserStorage.get());
+  }
+
+  static parseEntries(_data: Record<string, OTPStorage>) {
     const data: OTPEntry[] = [];
 
     for (const hash of Object.keys(_data)) {
@@ -676,17 +506,16 @@ export class EntryStorage {
   }
 
   static async remove(hash: string) {
-    await BrowserStorage.remove(hash);
+    await withEntryStorageLock(() => BrowserStorage.remove(hash));
   }
 
   static async delete(entry: OTPEntry) {
-    let _data = await BrowserStorage.get();
-    if (Object.prototype.hasOwnProperty.call(_data, entry.hash)) {
-      delete _data[entry.hash];
-    }
-    _data = this.ensureUniqueIndex(_data);
-    await BrowserStorage.remove(entry.hash);
-    await BrowserStorage.set(_data);
+    await withEntryStorageLock(async () => {
+      const data = await BrowserStorage.get();
+      delete data[entry.hash];
+      await BrowserStorage.remove(entry.hash);
+      await BrowserStorage.set(this.ensureUniqueIndex(data));
+    });
   }
 }
 

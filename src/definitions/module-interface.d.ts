@@ -30,15 +30,12 @@ interface VuexConstructor {
 }
 
 interface MenuState {
-  version: string;
   zoom: number;
   autolock: number;
   useAutofill: boolean;
   smartFilter: boolean;
   enableContextMenu: boolean;
   theme: string;
-  backupDisabled: boolean;
-  storageArea: "sync" | "local";
 }
 
 interface StyleState {
@@ -83,15 +80,6 @@ interface NotificationState {
   confirmMessage: string;
   messageIdle: boolean;
   notification: string;
-}
-
-interface BackupState {
-  dropboxEncrypted: boolean;
-  driveEncrypted: boolean;
-  oneDriveEncrypted: boolean;
-  dropboxToken: boolean;
-  driveToken: boolean;
-  oneDriveToken: boolean;
 }
 
 interface AdvisorState {

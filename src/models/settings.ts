@@ -1,216 +1,209 @@
-export enum StorageLocation {
-  Sync = "sync",
-  Local = "local",
-}
+import isEqual from "lodash/isEqual";
+import { CHROME_SYNC_CONNECTION_KEY } from "./sync-connection-key";
+import { isKey, isOldKey, isStoredEntry } from "./entry-record";
 
 interface UserSettingsData {
-  // local settings
-  driveEncrypted?: boolean;
-  driveFolder?: string;
-  driveRefreshToken?: string;
-  driveRevoked?: boolean;
-  driveToken?: string;
-  dropboxEncrypted?: boolean;
-  dropboxRevoked?: boolean;
-  dropboxToken?: string;
-  lastRemindingBackupTime?: number;
-  offset?: number;
-  oneDriveBusiness?: boolean;
-  oneDriveEncrypted?: boolean;
-  oneDriveRevoked?: boolean;
-  oneDriveRefreshToken?: string;
-  oneDriveToken?: string;
-  storageLocation?: StorageLocation;
-
-  // syncable settings
   advisorIgnoreList?: string[];
   autofill?: boolean;
   autolock?: number;
   enableContextMenu?: boolean;
   encodedPhrase?: string;
+  lastRemindingBackupTime?: number;
+  offset?: number;
   smartFilter?: boolean;
   theme?: string;
   zoom?: number;
 }
 
-// Maybe we can have a better way to define this
-const LocalUserSettingsDataKeys = [
-  "driveEncrypted",
-  "driveFolder",
-  "driveRefreshToken",
-  "driveRevoked",
-  "driveToken",
-  "dropboxEncrypted",
-  "dropboxRevoked",
-  "dropboxToken",
+const settingKeys: (keyof UserSettingsData)[] = [
+  "advisorIgnoreList",
+  "autofill",
+  "autolock",
+  "enableContextMenu",
+  "encodedPhrase",
   "lastRemindingBackupTime",
   "offset",
-  "oneDriveBusiness",
-  "oneDriveEncrypted",
-  "oneDriveRevoked",
-  "oneDriveRefreshToken",
-  "oneDriveToken",
-  "storageLocation",
+  "smartFilter",
+  "theme",
+  "zoom",
 ];
+const migrationKey = "JOTP.LocalVaultMigrated";
+const archiveKey = "JOTP.LegacyLocalVault";
+
+function keepSettings(values: UserSettingsData = {}): UserSettingsData {
+  return Object.fromEntries(
+    settingKeys
+      .filter((key) => values[key] !== undefined)
+      .map((key) => [key, values[key]])
+  );
+}
+
+function vaultRecords(data: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(data).filter(
+      ([name, value]) =>
+        isStoredEntry(value) ||
+        isKey(value) ||
+        (name === "key" && isOldKey(value))
+    )
+  );
+}
+
+// Older JOTP builds selected a Chrome storage area. Copy the previously
+// active vault once so upgrades work offline and preserve encrypted entries.
+async function migrateLegacyVault({
+  legacyLocation,
+  finalize,
+}: {
+  legacyLocation?: string;
+  finalize?: boolean;
+}) {
+  const local = await chrome.storage.local.get();
+  if (local[migrationKey]) return;
+
+  const storedSettings = local.UserSettings || {};
+  const managedLocation = await new Promise<unknown>((resolve) => {
+    if (!chrome.storage.managed) {
+      resolve(undefined);
+      return;
+    }
+    chrome.storage.managed.get("storageArea", (managed) => {
+      resolve(chrome.runtime.lastError ? undefined : managed?.storageArea);
+    });
+  });
+  const location =
+    managedLocation === "sync" || managedLocation === "local"
+      ? managedLocation
+      : storedSettings.storageLocation || legacyLocation;
+  const localVault = vaultRecords(local);
+  const hasLocalVault = Object.keys(localVault).length > 0;
+  const inferSync = !location && !!local.UserSettings && !hasLocalVault;
+  const legacy =
+    location === "sync" || inferSync ? await chrome.storage.sync.get() : {};
+  const cloudVault = vaultRecords(legacy);
+  const hasLegacyVault = Object.keys(cloudVault).length > 0;
+  if (
+    !finalize &&
+    location === "sync" &&
+    !hasLegacyVault &&
+    !hasLocalVault &&
+    !legacy.UserSettings
+  ) {
+    return;
+  }
+  const useLegacy =
+    hasLegacyVault &&
+    (location === "sync" || (inferSync && !legacy[CHROME_SYNC_CONNECTION_KEY]));
+  const updates: Record<string, unknown> = {
+    UserSettings: keepSettings({
+      ...(location === "sync" || useLegacy ? legacy.UserSettings : {}),
+      ...storedSettings,
+    }),
+  };
+
+  const archivedIds: string[] = [];
+  if (useLegacy) {
+    for (const [id, record] of Object.entries(cloudVault)) {
+      if (id !== "__proto__") updates[id] = record;
+    }
+    const displaced = Object.entries(localVault).filter(
+      ([id, entry]) => !isEqual(entry, cloudVault[id])
+    );
+    if (displaced.length) {
+      // This also keeps local password keys together with displaced entries.
+      updates[archiveKey] = {
+        ...Object.fromEntries(displaced),
+        ...local[archiveKey],
+      };
+      archivedIds.push(
+        ...displaced.map(([id]) => id).filter((id) => !(id in cloudVault))
+      );
+    }
+  }
+  await chrome.storage.local.set(updates);
+  const saved = await chrome.storage.local.get(Object.keys(updates));
+  if (!isEqual(saved, updates))
+    throw new Error("Could not verify the local vault migration.");
+  if (archivedIds.length) await chrome.storage.local.remove(archivedIds);
+  await chrome.storage.local.set({ [migrationKey]: true });
+}
+
+export async function ensureLocalVault(
+  options: {
+    legacyLocation?: string;
+    finalize?: boolean;
+  } = {}
+) {
+  if ((await chrome.storage.local.get(migrationKey))[migrationKey]) return;
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    await navigator.locks.request("jotp-migrate-local-vault", () =>
+      migrateLegacyVault(options)
+    );
+  } else {
+    await migrateLegacyVault(options);
+  }
+}
+
+export async function resetLocalVault() {
+  await chrome.storage.local.set({ [migrationKey]: true });
+  const entries = await chrome.storage.local.get();
+  await chrome.storage.local.remove(
+    Object.keys(entries).filter((name) => name !== migrationKey)
+  );
+}
 
 export class UserSettings {
   static items: UserSettingsData = {};
 
   static async updateItems() {
-    UserSettings.items = await UserSettings.getAllItems();
+    await ensureLocalVault();
+    UserSettings.items = keepSettings(
+      (await chrome.storage.local.get("UserSettings")).UserSettings
+    );
   }
 
-  static async convertFromLocalStorage(
-    data: Storage,
-    location: StorageLocation
-  ) {
-    const settings: UserSettingsData = {};
-
-    for (const key in data) {
-      if (isBooleanOption(key)) {
-        settings[key] = data[key] === "true";
-      } else if (isNumberOption(key)) {
-        settings[key] = Number(data[key]);
-      } else if (isJSONOption(key)) {
-        settings[key] = JSON.parse(data[key]);
-      } else {
-        settings[key as keyof UserSettingsData] = data[key];
-      }
-    }
-
-    settings.storageLocation = location;
-    UserSettings.items = settings;
+  static async convertFromLocalStorage(data: Storage) {
+    await ensureLocalVault({
+      legacyLocation: data.getItem("storageLocation") || "sync",
+    });
+    await this.updateItems();
+    const values = Object.fromEntries(
+      settingKeys.flatMap((key) => {
+        const raw = data.getItem(key);
+        if (raw === null) return [];
+        if (["autofill", "enableContextMenu", "smartFilter"].includes(key)) {
+          return [[key, raw === "true"]];
+        }
+        if (
+          ["autolock", "lastRemindingBackupTime", "offset", "zoom"].includes(
+            key
+          )
+        ) {
+          return [[key, Number(raw)]];
+        }
+        return [[key, key === "advisorIgnoreList" ? JSON.parse(raw) : raw]];
+      })
+    );
+    UserSettings.items = { ...UserSettings.items, ...values };
     await UserSettings.commitItems();
   }
 
   static async commitItems() {
-    const storageLocation =
-      UserSettings.items.storageLocation || StorageLocation.Local;
-
-    if (storageLocation === StorageLocation.Local) {
-      await chrome.storage[storageLocation].set({
-        // JSON.parse(JSON.stringify()) strips functions (e.g. getItem, setItem, ...) which may have been added to the object.
-        // Without this, a crash may occur as chrome.storage throws an error when trying to serialize a function.
-        UserSettings: JSON.parse(JSON.stringify(UserSettings.items)),
-      });
-    } else {
-      const { syncableSettings, localSettings } = UserSettings.splitSettings(
-        UserSettings.items
-      );
-
-      await Promise.all([
-        chrome.storage[StorageLocation.Local].set({
-          UserSettings: JSON.parse(JSON.stringify(localSettings)),
-        }),
-        chrome.storage[StorageLocation.Sync].set({
-          UserSettings: JSON.parse(JSON.stringify(syncableSettings)),
-        }),
-      ]);
-    }
-
-    await UserSettings.updateItems();
+    await ensureLocalVault();
+    const data = await chrome.storage.local.get(["UserSettings", migrationKey]);
+    const settings = keepSettings(UserSettings.items);
+    const pending =
+      !data[migrationKey] && data.UserSettings?.storageLocation === "sync";
+    await chrome.storage.local.set({
+      UserSettings: pending
+        ? { ...settings, storageLocation: "sync" }
+        : settings,
+    });
   }
 
   static async removeItem(key: keyof UserSettingsData) {
-    const localSettings = await UserSettings.getStorageData(
-      StorageLocation.Local
-    );
-    const storageLocation =
-      localSettings.storageLocation || StorageLocation.Local;
-
-    const location = LocalUserSettingsDataKeys.includes(key)
-      ? StorageLocation.Local
-      : storageLocation;
-    const storageData: UserSettingsData =
-      (await chrome.storage[location].get("UserSettings"))?.UserSettings || {};
-    delete storageData[key];
-
-    UserSettings.items = storageData;
-
-    await UserSettings.commitItems();
+    await this.updateItems();
+    delete UserSettings.items[key];
+    await this.commitItems();
   }
-
-  private static async getStorageData(location: StorageLocation) {
-    const storageData: UserSettingsData =
-      (await chrome.storage[location].get("UserSettings"))?.UserSettings || {};
-
-    return storageData;
-  }
-
-  private static splitSettings(storageData: UserSettingsData) {
-    const syncableSettings: UserSettingsData = Object.assign({}, storageData);
-    const localSettings: UserSettingsData = Object.assign({}, storageData);
-
-    let key: keyof UserSettingsData;
-    for (key in storageData) {
-      if (LocalUserSettingsDataKeys.includes(key)) {
-        delete syncableSettings[key];
-      } else {
-        delete localSettings[key];
-      }
-    }
-
-    return {
-      syncableSettings,
-      localSettings,
-    };
-  }
-
-  private static async getAllItems() {
-    const localSettings = await UserSettings.getStorageData(
-      StorageLocation.Local
-    );
-    const storageLocation =
-      localSettings.storageLocation || StorageLocation.Local;
-
-    if (storageLocation === StorageLocation.Local) {
-      return localSettings;
-    }
-
-    const syncableSettings = await UserSettings.getStorageData(
-      StorageLocation.Sync
-    );
-    return { ...syncableSettings, ...localSettings };
-  }
-}
-
-type BooleanOption =
-  | "autofill"
-  | "driveEncrypted"
-  | "driveRevoked"
-  | "dropboxEncrypted"
-  | "dropboxRevoked"
-  | "enableContextMenu"
-  | "oneDriveBusiness"
-  | "oneDriveEncrypted"
-  | "oneDriveRevoked"
-  | "smartFilter";
-
-type NumberOption = "autolock" | "lastRemindingBackupTime" | "offset" | "zoom";
-
-type JSONOption = "advisorIgnoreList";
-
-function isBooleanOption(key: string): key is BooleanOption {
-  return [
-    "autofill",
-    "driveEncrypted",
-    "driveRevoked",
-    "dropboxEncrypted",
-    "dropboxRevoked",
-    "enableContextMenu",
-    "oneDriveBusiness",
-    "oneDriveEncrypted",
-    "oneDriveRevoked",
-    "smartFilter",
-  ].includes(key);
-}
-
-function isNumberOption(key: string): key is NumberOption {
-  return ["autolock", "lastRemindingBackupTime", "offset", "zoom"].includes(
-    key
-  );
-}
-
-function isJSONOption(key: string): key is JSONOption {
-  return ["advisorIgnoreList"].includes(key);
 }

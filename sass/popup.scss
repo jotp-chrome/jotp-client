@@ -912,14 +912,6 @@ svg {
   }
 }
 
-#version {
-  text-align: center;
-  margin: 10px;
-  @include themify($themes) {
-    color: themed("grey-1");
-  }
-}
-
 // Animations
 @keyframes timer {
   to {
@@ -1346,15 +1338,6 @@ svg {
           }
         }
       }
-    }
-
-    #version {
-      bottom: 0px;
-      position: relative;
-      margin: 10px auto;
-      width: 100%;
-      color: #727272;
-      font-size: 0.9em;
     }
 
     #info {

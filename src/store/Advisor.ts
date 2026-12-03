@@ -1,6 +1,6 @@
 import { EntryStorage } from "../models/storage";
 import { InsightLevel, AdvisorInsight } from "../models/advisor";
-import { StorageLocation, UserSettings } from "../models/settings";
+import { UserSettings } from "../models/settings";
 
 const insightsData: AdvisorInsightInterface[] = [
   {
@@ -20,18 +20,6 @@ const insightsData: AdvisorInsightInterface[] = [
       await UserSettings.updateItems();
       const hasEncryptedEntry = await EntryStorage.hasEncryptionKey();
       return hasEncryptedEntry && !Number(UserSettings.items.autolock);
-    },
-  },
-  {
-    id: "browserSyncNotEnabled",
-    level: InsightLevel.info,
-    description: chrome.i18n.getMessage(
-      "advisor_insight_browser_sync_not_enabled"
-    ),
-    validation: async () => {
-      await UserSettings.updateItems();
-      const storageArea = UserSettings.items.storageLocation;
-      return storageArea !== StorageLocation.Sync;
     },
   },
   {

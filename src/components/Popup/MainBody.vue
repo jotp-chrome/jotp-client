@@ -41,12 +41,7 @@
       />
       <div class="no-entry" v-if="entries.length === 0 && initComplete">
         <IconKey />
-        <p>
-          {{ i18n.no_entires }}
-          <a href="#" v-on:click="openLink('https://otp.ee/quickstart')">{{
-            i18n.learn_more
-          }}</a>
-        </p>
+        <p>{{ i18n.no_entires }}</p>
       </div>
     </div>
   </div>
@@ -80,10 +75,6 @@ export default Vue.extend({
   },
   computed,
   methods: {
-    openLink(url: string) {
-      window.open(url, "_blank");
-      return;
-    },
     isMatchedEntry(entry: OTPEntry) {
       for (const hash of this.$store.getters["accounts/matchedEntries"]) {
         if (entry.hash === hash) {
@@ -192,7 +183,7 @@ export default Vue.extend({
           from: dragIndex,
           to: dropIndex,
         });
-        await EntryStorage.set(this.$store.state.accounts.entries);
+        await EntryStorage.reorder(this.$store.state.accounts.entries);
       }
     );
   },

@@ -45,29 +45,6 @@
           <span><IconWrench /></span>{{ i18n.resize_popup_page }}
         </p>
       </div>
-      <div class="menuList">
-        <p v-bind:title="i18n.feedback" v-on:click="openHelp()">
-          <span><IconComments /></span>{{ i18n.feedback }}
-        </p>
-        <p
-          v-bind:title="i18n.translate"
-          v-on:click="openLink('https://otp.ee/translate')"
-        >
-          <span><IconGlobe /></span>{{ i18n.translate }}
-        </p>
-        <p
-          v-bind:title="i18n.source"
-          v-on:click="openLink('https://otp.ee/sourcecode')"
-        >
-          <span><IconCode /></span>{{ i18n.source }}
-        </p>
-        <a href="licenses.html" target="_blank" style="text-decoration: none">
-          <p v-bind:title="i18n.about">
-            <span><IconInfo /></span>{{ i18n.about }}
-          </p>
-        </a>
-      </div>
-      <div id="version">Version {{ version }}</div>
     </div>
   </div>
 </template>
@@ -76,39 +53,26 @@ import Vue from "vue";
 import { syncTimeWithGoogle } from "../../syncTime";
 
 import IconArrowLeft from "../../../svg/arrow-left.svg";
-import IconInfo from "../../../svg/info.svg";
 import IconExchange from "../../../svg/exchange.svg";
-import IconDatabase from "../../../svg/database.svg";
 import IconLock from "../../../svg/lock.svg";
 import IconSync from "../../../svg/sync.svg";
 import IconWrench from "../../../svg/wrench.svg";
 import IconAdvisor from "../../../svg/lightbulb.svg";
-import IconComments from "../../../svg/comments.svg";
-import IconGlobe from "../../../svg/globe.svg";
-import IconCode from "../../../svg/code.svg";
 import IconClipboardCheck from "../../../svg/clipboard-check.svg";
-import { isFirefox, isSafari } from "../../browser";
+import { isSafari } from "../../browser";
 import { UserSettings } from "../../models/settings";
 
 export default Vue.extend({
   components: {
     IconArrowLeft,
-    IconInfo,
     IconExchange,
-    IconDatabase,
     IconLock,
     IconSync,
     IconWrench,
     IconAdvisor,
-    IconComments,
-    IconGlobe,
-    IconCode,
     IconClipboardCheck,
   },
   computed: {
-    version: function () {
-      return this.$store.state.menu.version;
-    },
     isSupported: {
       get(): boolean {
         return !isSafari;
@@ -118,26 +82,6 @@ export default Vue.extend({
   methods: {
     hideMenu() {
       this.$store.commit("style/hideMenu");
-    },
-    openHelp() {
-      let url = "https://otp.ee/chromeissues";
-
-      if (navigator.userAgent.indexOf("Firefox") !== -1) {
-        url = "https://otp.ee/firefoxissues";
-      } else if (navigator.userAgent.indexOf("Edg") !== -1) {
-        url = "https://otp.ee/edgeissues";
-      }
-
-      const feedbackURL = this.$store.state.menu.feedbackURL;
-      if (typeof feedbackURL === "string" && feedbackURL) {
-        url = feedbackURL;
-      }
-
-      chrome.tabs.create({ url });
-    },
-    openLink(url: string) {
-      window.open(url, "_blank");
-      return;
     },
     showInfo(tab: string) {
       if (this.$store.getters["accounts/currentlyEncrypted"]) {

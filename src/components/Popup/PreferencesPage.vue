@@ -30,12 +30,9 @@
       <option value="20">20%</option>
     </a-select-input>
     <a-toggle-input :label="i18n.use_autofill" v-model="useAutofill" />
-    <a-toggle-input
-      :label="i18n.browser_sync"
-      v-model="browserSync"
-      :disabled="storageArea"
-      @change="migrateStorage()"
-    />
+    <a-button v-if="privateSyncAvailable" @click="openPrivateSync()">{{
+      i18n.private_sync
+    }}</a-button>
     <a-toggle-input :label="i18n.smart_filter" v-model="smartFilter" />
     <a-toggle-input
       :label="i18n.enable_context_menu"
@@ -63,7 +60,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { isFirefox, isSafari } from "../../browser";
-import { UserSettings } from "../../models/settings";
+import { supportsPrivateSync } from "../../models/private-sync-messages";
 
 export default Vue.extend({
   computed: {
@@ -130,17 +127,6 @@ export default Vue.extend({
         chrome.runtime.sendMessage({ action: "resetAutolock" });
       },
     },
-    storageArea() {
-      return this.$store.state.menu.storageArea;
-    },
-    browserSync: {
-      get(): boolean {
-        return this.newStorageLocation === "sync";
-      },
-      set(value) {
-        this.newStorageLocation = value ? "sync" : "local";
-      },
-    },
     isSupported: {
       get(): boolean {
         return !isFirefox && !isSafari;
@@ -148,18 +134,12 @@ export default Vue.extend({
     },
   },
   data() {
-    return {
-      newStorageLocation: "",
-    };
-  },
-  created() {
-    UserSettings.updateItems().then(() => {
-      this.newStorageLocation =
-        this.$store.state.menu.storageArea ||
-        UserSettings.items.storageLocation;
-    });
+    return { privateSyncAvailable: supportsPrivateSync() };
   },
   methods: {
+    openPrivateSync() {
+      void chrome.runtime.openOptionsPage();
+    },
     popOut() {
       let windowType;
       if (isFirefox) {
@@ -173,19 +153,6 @@ export default Vue.extend({
         height: window.innerHeight,
         width: window.innerWidth,
       });
-    },
-    migrateStorage() {
-      this.$store.commit("currentView/changeView", "LoadingPage");
-      this.$store
-        .dispatch("accounts/migrateStorage", this.newStorageLocation)
-        .then((m) => {
-          this.$store.commit("notification/alert", this.i18n[m]);
-          this.$store.commit("currentView/changeView", "PreferencesPage");
-        }),
-        (r: string) => {
-          this.$store.commit("notification/alert", this.i18n.updateFailure + r);
-          this.$store.commit("currentView/changeView", "PreferencesPage");
-        };
     },
     requireContextMenuPermission() {
       chrome.permissions.request(

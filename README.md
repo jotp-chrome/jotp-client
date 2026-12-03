@@ -1,8 +1,22 @@
 # JOTP
 
-JOTP (Jancee’s OTP) generates two-step verification codes in Chrome. It is based on [Authenticator Extension v8.0.2](https://github.com/Authenticator-Extension/Authenticator/releases/tag/v8.0.2) and is distributed under the [MIT license](LICENSE).
+JOTP generates two-step verification codes in Chrome.
 
-JOTP supports OTP generation, QR scanning, backup files, password protection and Chrome’s Browser Data Sync.
+JOTP supports OTP generation, QR scanning, local backup files, password protection and private Cloudflare sync.
+
+## Private sync
+
+JOTP syncs OTP entries through your own [Cloudflare Worker](sync-worker/README.md). Open JOTP’s preferences and select **Private sync**. On the first device, enter your Worker’s HTTPS address and service token, then generate a separate encryption key.
+
+In Chrome, choose a connection passphrase to share the connection through Chrome Sync. Chrome Sync transfers the Worker address along with an encrypted copy of the service token and encryption key. On another Chrome installation using the same extension ID and signed-in profile with extension sync enabled, open **Private sync**, enter the connection passphrase and grant access to the Worker. Automatic OTP sync resumes from the Worker.
+
+An upgrade copies an existing Browser Data Sync vault to local storage once. Copies in the old storage area remain available for devices still running earlier builds. JOTP keeps new OTP data in local storage and transfers changes to the Worker as encrypted records. Browser preferences, display order and the JOTP unlock password stay on the device.
+
+Automatic sync runs when Chrome starts, when JOTP or its settings open, when you unlock a protected vault, and after saved entry changes. Use **Sync now** to sync immediately. Unlock a password-protected JOTP vault before connecting it to Private sync. Sync pauses while this vault is locked. Changes to different entries sync independently. If two devices edit the same entry, review the conflict in Private sync and choose the version to keep.
+
+## iOS and macOS
+
+The [Flutter client](clients/jotp_flutter/README.md) uses the same Cloudflare Worker and encryption key as the browser extension. Both Apple apps generate codes locally and synchronize individual entries using the same vault protocol.
 
 ## Build Setup
 
@@ -14,13 +28,3 @@ npm run chrome
 Load the generated `chrome/` directory as an unpacked extension. Use `npm run chrome:store` for the production build with third-party license notices. The upload ZIP should contain the files inside `chrome/` with `manifest.json` at the root.
 
 Note that Windows users should download a tool like [Git Bash](https://git-scm.com/download/win) or [Cygwin](http://cygwin.com/) to build.
-
-## Acknowledgment
-
-We would like to extend our heartfelt thanks to Laurent, the Chief Information Security Officer (CISO) of the University of Luxembourg, for the invaluable support and contribution to this project. During the development process, the CISO team provided critical security recommendations that helped us identify and address potential vulnerabilities, significantly enhancing the security and reliability of the project.
-
-We especially want to acknowledge the University of Luxembourg's information security team for their selfless contribution, which not only facilitated the progress of this project but also had a positive impact on the broader open-source community. We recognize that the success of open-source software depends heavily on collaboration and support from various stakeholders, and the involvement of the University of Luxembourg has allowed us to offer a more secure and dependable product to a wider audience.
-
-We understand that while open-source software is free, maintaining and improving these projects requires significant resources. The University of Luxembourg’s information security team has demonstrated their strong commitment to the open-source community, contributing not just within their university but to users and developers globally. We hope this acknowledgment will help them continue to secure the support and resources necessary to further advance open-source initiatives.
-
-Once again, we express our sincere gratitude to the University of Luxembourg's CISO team for their valuable advice and assistance.

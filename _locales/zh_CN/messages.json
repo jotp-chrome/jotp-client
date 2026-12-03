@@ -1,4 +1,97 @@
 {
+  "private_sync": {
+    "message": "私有同步"
+  },
+  "private_sync_intro": {
+    "message": "连接你自己的 Cloudflare Worker，在设备间同步 OTP 条目。"
+  },
+  "private_sync_endpoint": {
+    "message": "Worker 地址"
+  },
+  "private_sync_token": {
+    "message": "服务令牌"
+  },
+  "private_sync_key": {
+    "message": "加密密钥"
+  },
+  "private_sync_generate": {
+    "message": "生成密钥"
+  },
+  "private_sync_key_help": {
+    "message": "在第一台设备生成并保存加密密钥，在其他设备手动连接时使用同一把密钥。"
+  },
+  "private_sync_connect": {
+    "message": "连接"
+  },
+  "private_sync_automatic": {
+    "message": "在此设备上自动同步"
+  },
+  "private_sync_now": {
+    "message": "立即同步"
+  },
+  "private_sync_disconnect": {
+    "message": "断开连接"
+  },
+  "private_sync_last": {
+    "message": "上次成功同步"
+  },
+  "private_sync_conflicts": {
+    "message": "两端都有改动的条目"
+  },
+  "private_sync_local": {
+    "message": "本机"
+  },
+  "private_sync_cloud": {
+    "message": "云端"
+  },
+  "private_sync_removed": {
+    "message": "条目已删除"
+  },
+  "private_sync_unnamed": {
+    "message": "未命名条目"
+  },
+  "private_sync_keep_local": {
+    "message": "保留本机版本"
+  },
+  "private_sync_use_cloud": {
+    "message": "使用云端版本"
+  },
+  "private_sync_working": {
+    "message": "处理中…"
+  },
+  "private_sync_error_endpoint": {
+    "message": "请输入 Worker 的 HTTPS 地址，例如 https://jotp-sync.example.com。"
+  },
+  "private_sync_error_permission": {
+    "message": "请允许 JOTP 访问这个 Worker 地址。"
+  },
+  "private_sync_error_credentials": {
+    "message": "请检查服务令牌和加密密钥。它们应是两串不同的 64 位十六进制字符串。"
+  },
+  "private_sync_error_wrong_key": {
+    "message": "请填写这套 Worker 已使用的加密密钥。"
+  },
+  "private_sync_error_server": {
+    "message": "Worker 拒绝了同步请求。请检查部署和 AUTH_TOKEN 密钥。"
+  },
+  "private_sync_error_offline": {
+    "message": "无法通过 HTTPS 连接 Worker。请检查网络后重试。"
+  },
+  "private_sync_error_protocol": {
+    "message": "Worker 返回的数据校验失败。请检查 Worker 版本和存储。"
+  },
+  "private_sync_error_policy": {
+    "message": "当前浏览器的 JOTP 管理策略禁止私有同步。"
+  },
+  "private_sync_error_storage": {
+    "message": "无法读取或更新本机账户或同步配置。"
+  },
+  "private_sync_error_locked": {
+    "message": "请在此设备解锁 JOTP，以继续私有同步。"
+  },
+  "private_sync_error_conflict": {
+    "message": "冲突状态已变化，请刷新并检查最新版本。"
+  },
   "extName": {
     "message": "JOTP",
     "description": "Extension Name."
@@ -116,14 +209,14 @@
     "description": "Remove entry confirmation"
   },
   "confirm_delete_all": {
-    "message": "我明白所有数据都将被删除且不可恢复。",
+    "message": "我明白此设备上的 JOTP 数据将被删除。",
     "description": "Message that user is required to acknowledge before clearing all data."
   },
   "delete_all": {
-    "message": "重置身份验证器"
+    "message": "重置这台设备上的 JOTP"
   },
   "delete_all_warning": {
-    "message": "这将删除所有数据并完全重置身份验证器。 任何已删除的数据都无法恢复！在重置身份验证器之前您应保存备份。"
+    "message": "这会删除本机账户和设置，并断开此设备与 Worker 的连接。"
   },
   "security_warning": {
     "message": "您的账户数据将使用此密码进行加密。如果您忘记了密码没有人能够提供帮助。",
@@ -520,5 +613,47 @@
   },
   "activate_auto_filter": {
     "message": "Warning: Smart filter loosely matches the domain name to an account. Always verify that you are on the correct website before entering a code!"
+  },
+  "private_sync_chrome_restore": {
+    "message": "来自 Chrome Sync 的连接配置"
+  },
+  "private_sync_chrome_passphrase": {
+    "message": "配置口令"
+  },
+  "private_sync_chrome_optional_passphrase": {
+    "message": "Chrome Sync 配置口令（可选）"
+  },
+  "private_sync_chrome_share": {
+    "message": "用 Chrome Sync 同步连接配置"
+  },
+  "private_sync_chrome_share_help": {
+    "message": "使用至少 12 个字符的口令保护连接配置。在登录同一 Chrome 账号的其他设备上凭此口令恢复连接。"
+  },
+  "private_sync_chrome_saved": {
+    "message": "这套连接配置已保存到 Chrome Sync。"
+  },
+  "private_sync_chrome_save": {
+    "message": "同步连接配置"
+  },
+  "private_sync_chrome_replace": {
+    "message": "替换共享配置"
+  },
+  "private_sync_chrome_recover": {
+    "message": "恢复连接"
+  },
+  "private_sync_chrome_apply": {
+    "message": "应用同步配置"
+  },
+  "private_sync_chrome_remove": {
+    "message": "从 Chrome Sync 移除"
+  },
+  "private_sync_error_share_passphrase": {
+    "message": "配置口令须为 12 到 256 个字符。"
+  },
+  "private_sync_error_chrome_sync": {
+    "message": "Chrome 共享配置无法读取、保存或已更改。请刷新后重试。"
+  },
+  "private_sync_error_chrome_unlock": {
+    "message": "无法解密 Chrome Sync 配置，请检查配置口令。"
   }
 }

@@ -1,4 +1,97 @@
 {
+  "private_sync": {
+    "message": "Private sync"
+  },
+  "private_sync_intro": {
+    "message": "Connect to your own Cloudflare Worker to sync your OTP entries."
+  },
+  "private_sync_endpoint": {
+    "message": "Worker address"
+  },
+  "private_sync_token": {
+    "message": "Service token"
+  },
+  "private_sync_key": {
+    "message": "Encryption key"
+  },
+  "private_sync_generate": {
+    "message": "Generate key"
+  },
+  "private_sync_key_help": {
+    "message": "Generate and save the encryption key on the first device. Use it when connecting manually on another device."
+  },
+  "private_sync_connect": {
+    "message": "Connect"
+  },
+  "private_sync_automatic": {
+    "message": "Automatically sync this device"
+  },
+  "private_sync_now": {
+    "message": "Sync now"
+  },
+  "private_sync_disconnect": {
+    "message": "Disconnect"
+  },
+  "private_sync_last": {
+    "message": "Last successful sync"
+  },
+  "private_sync_conflicts": {
+    "message": "Entries changed on both devices"
+  },
+  "private_sync_local": {
+    "message": "On this device"
+  },
+  "private_sync_cloud": {
+    "message": "In the cloud"
+  },
+  "private_sync_removed": {
+    "message": "Deleted entry"
+  },
+  "private_sync_unnamed": {
+    "message": "Unnamed entry"
+  },
+  "private_sync_keep_local": {
+    "message": "Keep this device’s version"
+  },
+  "private_sync_use_cloud": {
+    "message": "Use the cloud version"
+  },
+  "private_sync_working": {
+    "message": "Working…"
+  },
+  "private_sync_error_endpoint": {
+    "message": "Enter the Worker’s HTTPS address, including its hostname."
+  },
+  "private_sync_error_permission": {
+    "message": "Allow JOTP to connect to this Worker address."
+  },
+  "private_sync_error_credentials": {
+    "message": "Check the Worker token and encryption key. They must be two different 64-character hexadecimal strings."
+  },
+  "private_sync_error_wrong_key": {
+    "message": "Use the encryption key already configured for this Worker."
+  },
+  "private_sync_error_server": {
+    "message": "The Worker rejected the sync request. Check its deployment and AUTH_TOKEN secret."
+  },
+  "private_sync_error_offline": {
+    "message": "Could not reach the Worker over HTTPS. Check the connection and retry."
+  },
+  "private_sync_error_protocol": {
+    "message": "The Worker returned data JOTP could not validate. Check the Worker version and vault."
+  },
+  "private_sync_error_policy": {
+    "message": "Your browser’s JOTP policy prevents private sync."
+  },
+  "private_sync_error_storage": {
+    "message": "JOTP could not read or update the local vault or sync settings."
+  },
+  "private_sync_error_locked": {
+    "message": "Unlock JOTP on this device to continue private sync."
+  },
+  "private_sync_error_conflict": {
+    "message": "This conflict has changed. Refresh and review the latest versions."
+  },
   "extName": {
     "message": "JOTP",
     "description": "Extension Name."
@@ -116,14 +209,14 @@
     "description": "Remove entry confirmation"
   },
   "confirm_delete_all": {
-    "message": "I understand that all of my data will be irrecoverably deleted.",
+    "message": "I understand that JOTP data on this device will be deleted.",
     "description": "Message that user is required to acknowledge before clearing all data."
   },
   "delete_all": {
-    "message": "Reset Authenticator"
+    "message": "Reset JOTP on this device"
   },
   "delete_all_warning": {
-    "message": "This will delete all of your data and completely reset Authenticator. You will not be able to recover any deleted data! You should consider saving a backup before resetting Authenticator."
+    "message": "This deletes the local vault and settings and disconnects this device from the Worker."
   },
   "security_warning": {
     "message": "This password will be used to encrypt your accounts. No one can help you if you forget the password.",
@@ -520,5 +613,47 @@
   },
   "activate_auto_filter": {
     "message": "Warning: Smart filter loosely matches the domain name to an account. Always verify that you are on the correct website before entering a code!"
+  },
+  "private_sync_chrome_restore": {
+    "message": "Connection from Chrome Sync"
+  },
+  "private_sync_chrome_passphrase": {
+    "message": "Connection passphrase"
+  },
+  "private_sync_chrome_optional_passphrase": {
+    "message": "Connection passphrase for Chrome Sync (optional)"
+  },
+  "private_sync_chrome_share": {
+    "message": "Share connection with Chrome Sync"
+  },
+  "private_sync_chrome_share_help": {
+    "message": "Use a passphrase of at least 12 characters to encrypt the connection for your other signed-in Chrome devices."
+  },
+  "private_sync_chrome_saved": {
+    "message": "This connection configuration is saved in Chrome Sync."
+  },
+  "private_sync_chrome_save": {
+    "message": "Sync connection"
+  },
+  "private_sync_chrome_replace": {
+    "message": "Replace shared configuration"
+  },
+  "private_sync_chrome_recover": {
+    "message": "Restore connection"
+  },
+  "private_sync_chrome_apply": {
+    "message": "Apply configuration"
+  },
+  "private_sync_chrome_remove": {
+    "message": "Remove from Chrome Sync"
+  },
+  "private_sync_error_share_passphrase": {
+    "message": "Use a connection passphrase with 12 to 256 characters."
+  },
+  "private_sync_error_chrome_sync": {
+    "message": "The shared Chrome configuration could not be saved, loaded or has changed. Refresh and try again."
+  },
+  "private_sync_error_chrome_unlock": {
+    "message": "Could not decrypt the Chrome Sync configuration. Check the connection passphrase."
   }
 }

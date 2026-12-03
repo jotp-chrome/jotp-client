@@ -81,7 +81,7 @@ export default Vue.extend({
         }
       }
 
-      await this.$store.dispatch("accounts/changePassphrase", "");
+      if (!(await this.savePassword(""))) return;
       this.$store.commit("notification/alert", this.i18n.updateSuccess);
       this.$store.commit("style/hideInfo");
       return;
@@ -117,10 +117,20 @@ export default Vue.extend({
         }
       }
 
-      await this.$store.dispatch("accounts/changePassphrase", this.phrase);
+      if (!(await this.savePassword(this.phrase))) return;
       this.$store.commit("notification/alert", this.i18n.updateSuccess);
       this.$store.commit("style/hideInfo");
       return;
+    },
+    async savePassword(password: string) {
+      try {
+        await this.$store.dispatch("accounts/changePassphrase", password);
+        return true;
+      } catch {
+        this.$store.commit("notification/alert", this.i18n.updateFailure);
+        this.$store.commit("currentView/changeView", "SetPasswordPage");
+        return false;
+      }
     },
   },
 });

@@ -25,12 +25,7 @@
         <label for="import_code_radio">{{ i18n.import_backup_code }}</label>
       </div>
       <div>
-        <p id="import_info">
-          {{ i18n.otp_backup_inform }}
-          <a href="https://otp.ee/otpbackup" target="_blank">{{
-            i18n.otp_backup_learn
-          }}</a>
-        </p>
+        <p id="import_info">{{ i18n.otp_backup_inform }}</p>
       </div>
       <component v-bind:is="importType" />
     </div>

@@ -1,14 +1,18 @@
 import { EntryStorage, BrowserStorage, isOldKey } from "../models/storage";
+import { getSyncState } from "../models/private-sync-storage";
+import {
+  requestPrivateSync,
+  supportsPrivateSync,
+} from "../models/private-sync-messages";
 import { Encryption } from "../models/encryption";
 import * as CryptoJS from "crypto-js";
-import { OTPType, OTPAlgorithm } from "../models/otp";
+import { DataType, OTPEntry, OTPType, OTPAlgorithm } from "../models/otp";
 import { ActionContext } from "vuex";
 import { getSiteName, getMatchedEntriesHash } from "../utils";
-import { isChromium } from "../browser";
-import { StorageLocation, UserSettings } from "../models/settings";
-import { DataType } from "../models/otp";
+import { UserSettings } from "../models/settings";
 
 const LegacyEncryption = "LegacyEncryption";
+const entryUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export class Accounts implements Module {
   async getModule() {
     const cachedKeyInfo = await this.getCachedKeyInfo();
@@ -151,7 +155,8 @@ export class Accounts implements Module {
           }
         },
         pinEntry(state: AccountsState, entry: OTPEntryInterface) {
-          state.entries[entry.index].pinned = !entry.pinned;
+          const target = state.entries.find((item) => item.hash === entry.hash);
+          if (target) target.pinned = !target.pinned;
         },
         updateExport(
           state: AccountsState,
@@ -386,32 +391,13 @@ export class Accounts implements Module {
             state.state.encryption.set(key.id, newEncryption);
             state.state.defaultEncryption = key.id;
 
-            const toRemove: string[] = [];
-            for (const entry of state.state.entries) {
-              if (!entry.secret) {
-                continue;
-              }
-
-              await entry.changeEncryption(newEncryption);
-
-              // if not uuidv4 regen
-              if (
-                /[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}/i.test(
-                  entry.hash
-                )
-              ) {
-                entry.genUUID();
-                toRemove.push(entry.hash);
-              }
-            }
-
-            // store key
-            await BrowserStorage.set({
-              [key.id]: key,
-            });
-            await EntryStorage.set(state.state.entries);
-            await BrowserStorage.remove(toRemove);
-            await BrowserStorage.remove("key");
+            await this.reencryptEntries(
+              state.state.encryption,
+              newEncryption,
+              { [key.id]: key },
+              ["key"],
+              true
+            );
 
             await state.dispatch("updateEntries");
           }
@@ -422,7 +408,6 @@ export class Accounts implements Module {
 
           // Encrypt any unencrypted entries.
           // Browser sync can cause unencrypted entries to show up.
-          let needUpdateStorage = false;
           const defaultEncryption = state.state.encryption.get(
             state.state.defaultEncryption
           );
@@ -431,18 +416,18 @@ export class Accounts implements Module {
               "defaultEncryption is empty, this should never happen!"
             );
           }
-          for (const entry of state.state.entries) {
-            if (
-              entry.encryption?.getEncryptionKeyId() !==
-              state.state.defaultEncryption
-            ) {
-              await entry.changeEncryption(defaultEncryption);
-              needUpdateStorage = true;
-            }
-          }
-
-          if (needUpdateStorage) {
-            await EntryStorage.set(state.state.entries);
+          if (
+            state.state.entries.some(
+              (entry) =>
+                entry.secret &&
+                entry.encryption?.getEncryptionKeyId() !==
+                  state.state.defaultEncryption
+            )
+          ) {
+            await this.reencryptEntries(
+              state.state.encryption,
+              defaultEncryption
+            );
             await state.dispatch("updateEntries");
           }
 
@@ -476,7 +461,6 @@ export class Accounts implements Module {
             }
 
             // change entry encryption and regen hash
-            const removeKeys: string[] = [];
             const keys = await BrowserStorage.getKeys();
             if (isOldKey(keys)) {
               throw new Error(
@@ -491,56 +475,23 @@ export class Accounts implements Module {
               version: 3,
             };
 
-            const linkedKeys = new Map<string, undefined>();
-            for (const entry of state.state.entries) {
-              await entry.changeEncryption(new Encryption(saltedHash, key.id));
-              // if not uuidv4 regen
-              if (
-                /[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}/i.test(
-                  entry.hash
-                )
-              ) {
-                removeKeys.push(entry.hash);
-                entry.genUUID();
-              }
-
-              if (entry.encryption?.getEncryptionKeyId()) {
-                linkedKeys.set(
-                  entry.encryption.getEncryptionKeyId(),
-                  undefined
-                );
-              }
-            }
-
-            // store key
-            await BrowserStorage.set({
-              [key.id]: key,
+            const replacement = new Encryption(saltedHash, key.id);
+            await this.updatePrivateSyncProtection({
+              keyId: key.id,
+              passphrase: saltedHash,
             });
-            await EntryStorage.set(state.state.entries);
-            // remove unlinked keys when there is at least one entry
-            if (state.state.entries.length !== 0) {
-              for (const storedKey of keys) {
-                if (!linkedKeys.has(storedKey.id)) {
-                  removeKeys.push(storedKey.id);
-                }
-              }
-            }
-            if (removeKeys.length) {
-              await BrowserStorage.remove(removeKeys);
-            }
-
-            state.state.encryption.set(
-              key.id,
-              new Encryption(saltedHash, key.id)
+            await this.reencryptEntries(
+              state.state.encryption,
+              replacement,
+              { [key.id]: key },
+              state.state.entries.length ? keys.map(({ id }) => id) : [],
+              true
             );
+
+            state.state.encryption.set(key.id, replacement);
             state.state.defaultEncryption = key.id;
 
             await state.dispatch("updateEntries");
-
-            // https://github.com/Authenticator-Extension/Authenticator/issues/412
-            if (isChromium) {
-              await BrowserStorage.clearLogs();
-            }
 
             chrome.runtime.sendMessage({
               action: "cachePassphrase",
@@ -548,18 +499,16 @@ export class Accounts implements Module {
               keyId: key.id,
             });
           } else {
-            for (const entry of state.state.entries) {
-              await entry.changeEncryption(new Encryption("", ""));
-            }
-            await EntryStorage.set(state.state.entries);
-
-            await BrowserStorage.remove("key");
             const keyId = state.state.encryption
               .get(state.state.defaultEncryption)
               ?.getEncryptionKeyId();
-            if (keyId) {
-              await BrowserStorage.remove(keyId);
-            }
+            await this.reencryptEntries(
+              state.state.encryption,
+              new Encryption("", ""),
+              {},
+              keyId ? ["key", keyId] : ["key"]
+            );
+            await this.updatePrivateSyncProtection();
             state.state.defaultEncryption = "";
 
             await state.dispatch("updateEntries");
@@ -576,22 +525,7 @@ export class Accounts implements Module {
         updateEntries: async (state: ActionContext<AccountsState, object>) => {
           const entries = await this.getEntries();
 
-          for (const entry of entries) {
-            // LegacyEncryption indicates that we need to use backwards compatibility logic
-            if (entry.encSecret) {
-              const legacyEncryption = state.state.encryption.get(
-                LegacyEncryption
-              );
-              if (legacyEncryption) {
-                await entry.applyEncryption(legacyEncryption);
-              }
-            } else if (entry.keyId) {
-              const entryEncryption = state.state.encryption.get(entry.keyId);
-              if (entryEncryption) {
-                await entry.applyEncryption(entryEncryption);
-              }
-            }
-          }
+          this.decryptStoredEntries(entries, state.state.encryption);
 
           state.commit("loadCodes", entries);
           state.commit("updateCodes");
@@ -612,64 +546,6 @@ export class Accounts implements Module {
             state.commit("showSearch");
           }
         },
-        migrateStorage: async (
-          state: ActionContext<AccountsState, object>,
-          newStorageLocation: string
-        ) => {
-          // sync => local
-          if (
-            UserSettings.items.storageLocation === StorageLocation.Sync &&
-            newStorageLocation === StorageLocation.Local
-          ) {
-            const syncData = await chrome.storage.sync.get();
-            await chrome.storage.local.set(syncData); // userSettings will be handled later
-            const localData = await chrome.storage.local.get();
-
-            // Double check if data was set
-            if (
-              Object.keys(syncData).every(
-                (value) => Object.keys(localData).indexOf(value) >= 0
-              )
-            ) {
-              UserSettings.items.storageLocation = StorageLocation.Local;
-              await chrome.storage.sync.clear();
-              await chrome.storage.local.set({
-                UserSettings: UserSettings.items,
-              });
-              return "updateSuccess";
-            } else {
-              throw " All data not transferred successfully.";
-            }
-            // local => sync
-          } else if (
-            UserSettings.items.storageLocation === StorageLocation.Local &&
-            newStorageLocation === StorageLocation.Sync
-          ) {
-            const localData = await chrome.storage.local.get();
-            if (localData?.UserSettings) {
-              delete localData.UserSettings;
-              await chrome.storage.sync.set(localData);
-            }
-            const syncData = await chrome.storage.sync.get();
-
-            // Double check if data was set
-            if (
-              Object.keys(localData).every(
-                (value) => Object.keys(syncData).indexOf(value) >= 0
-              )
-            ) {
-              UserSettings.items.storageLocation = StorageLocation.Sync;
-              await chrome.storage.local.clear();
-              await UserSettings.commitItems();
-              return "updateSuccess";
-            } else {
-              throw " All data not transferred successfully.";
-            }
-          }
-
-          // No change
-          return "updateSuccess";
-        },
       },
       namespaced: true,
     };
@@ -687,6 +563,69 @@ export class Accounts implements Module {
   private async getEntries() {
     const otpEntries = await EntryStorage.get();
     return otpEntries;
+  }
+
+  private decryptStoredEntries(
+    entries: OTPEntry[],
+    keys: Map<string, EncryptionInterface>
+  ) {
+    for (const entry of entries) {
+      const keyId = entry.encSecret ? LegacyEncryption : entry.keyId;
+      const encryption = keyId ? keys.get(keyId) : undefined;
+      if (encryption) entry.applyEncryption(encryption);
+    }
+  }
+
+  private async updatePrivateSyncProtection(protection?: {
+    keyId: string;
+    passphrase: string;
+  }) {
+    if (!supportsPrivateSync() || !(await getSyncState())) return;
+    const reply = await requestPrivateSync({
+      privateSync: "protect",
+      protection,
+    });
+    if ("error" in reply) {
+      throw new Error(
+        "Unable to update private sync credentials: " + reply.error
+      );
+    }
+  }
+
+  private async reencryptEntries(
+    keys: Map<string, EncryptionInterface>,
+    encryption: EncryptionInterface,
+    newKeys: Record<string, Key> = {},
+    oldKeyIds: string[] = [],
+    migrateLegacyIds = false
+  ) {
+    await EntryStorage.replaceEntryEncryption((currentEntries) => {
+      this.decryptStoredEntries(currentEntries, keys);
+      const entries: OTPEntry[] = [];
+      const oldEntryIds: string[] = [];
+      const retainedKeys = new Set<string>();
+      for (const entry of currentEntries) {
+        if (!entry.secret) {
+          if (entry.keyId) retainedKeys.add(entry.keyId);
+          if (entry.encSecret) retainedKeys.add("key");
+          continue;
+        }
+        entry.changeEncryption(encryption);
+        if (migrateLegacyIds && !entryUUID.test(entry.hash)) {
+          oldEntryIds.push(entry.hash);
+          entry.genUUID();
+        }
+        entries.push(entry);
+      }
+      return {
+        entries,
+        keys: newKeys,
+        removedKeys: [
+          ...oldEntryIds,
+          ...oldKeyIds.filter((id) => !retainedKeys.has(id)),
+        ],
+      };
+    });
   }
 }
 

@@ -18,7 +18,6 @@
     "type": "git",
     "url": "git+https://github.com/jancee/jancee-chrome-authenticator.git"
   },
-  "author": "Authenticator Extension",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/jancee/jancee-chrome-authenticator/issues"

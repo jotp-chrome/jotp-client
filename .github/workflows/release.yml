@@ -21,8 +21,6 @@ jobs:
       
       - name: Build
         run: bash scripts/release.sh
-        env:
-          CREDS_FILE_PASSWORD: ${{ secrets.CREDS_FILE_PASSWORD }}
       
       - name: Create a release
         id: create_release

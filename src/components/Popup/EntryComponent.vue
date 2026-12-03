@@ -49,7 +49,7 @@
         v-bind:placeholder="i18n.issuer"
         type="text"
         v-model="entry.issuer"
-        v-on:change="entry.update(encryption)"
+        v-on:change="savePresentation(entry, 'issuer')"
       />
     </div>
     <div
@@ -66,7 +66,7 @@
         v-bind:placeholder="i18n.accountName"
         type="text"
         v-model="entry.account"
-        v-on:change="entry.update(encryption)"
+        v-on:change="savePresentation(entry, 'account')"
       />
     </div>
     <div
@@ -174,9 +174,12 @@ export default Vue.extend({
     },
     async pin(entry: OTPEntry) {
       this.$store.commit("accounts/pinEntry", entry);
-      await EntryStorage.set(this.$store.state.accounts.entries);
+      await EntryStorage.updatePresentation(entry, "pinned");
       const codesEl = document.getElementById("codes") as HTMLDivElement;
       codesEl.scrollTop = 0;
+    },
+    savePresentation(entry: OTPEntry, field: "issuer" | "account") {
+      return EntryStorage.updatePresentation(entry, field);
     },
     showQr(entry: OTPEntry) {
       this.$store.commit("qr/setQr", getQrUrl(entry));

@@ -1,27 +1,13 @@
 import { KeyUtilities } from "./key-utilities";
 import { UserSettings } from "./settings";
 import { EntryStorage } from "./storage";
+import { OTPAlgorithm, OTPType } from "./otp-types";
 
-export enum OTPType {
-  totp = 1,
-  hotp,
-  battle,
-  steam,
-  hex,
-  hhex,
-}
+export { OTPAlgorithm, OTPType } from "./otp-types";
 
 export enum CodeState {
   Invalid = "-1",
   Encrypted = "-2",
-}
-
-export enum OTPAlgorithm {
-  SHA1 = 1,
-  SHA256,
-  SHA512,
-  GOST3411_2012_256,
-  GOST3411_2012_512,
 }
 
 export enum DataType {
