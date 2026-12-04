@@ -53,12 +53,12 @@ export class Accounts implements Module {
       },
       getters: {
         shouldFilter(
-          state: AccountsState,
-          getters: { matchedEntries: string[] }
+          _state: AccountsState,
+          getters: { matchedEntries: string[] },
+          rootState: { menu: MenuState }
         ) {
           return (
-            UserSettings.items.smartFilter === true &&
-            getters.matchedEntries.length
+            rootState.menu.smartFilter && getters.matchedEntries.length > 0
           );
         },
         matchedEntries: (state: AccountsState) => {

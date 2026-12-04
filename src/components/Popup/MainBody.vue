@@ -34,7 +34,7 @@
       <EntryComponent
         v-for="entry in entries"
         :key="entry.hash"
-        v-bind:filtered="!entry.pinned && !isMatchedEntry(entry)"
+        v-bind:filtered="!matchedEntries.includes(entry.hash)"
         v-bind:notSearched="!isSearchedEntry(entry)"
         v-bind:entry="entry"
         v-bind:tabindex="getTabindex(entry)"
@@ -62,9 +62,10 @@ const computed: {
   showSearch: () => boolean;
   shouldFilter: () => boolean;
   entries: () => OTPEntry[];
+  matchedEntries: () => string[];
 } = {
   ...mapState("accounts", ["filter", "showSearch", "initComplete"]),
-  ...mapGetters("accounts", ["shouldFilter", "entries"]),
+  ...mapGetters("accounts", ["shouldFilter", "entries", "matchedEntries"]),
 };
 
 export default Vue.extend({
@@ -75,14 +76,6 @@ export default Vue.extend({
   },
   computed,
   methods: {
-    isMatchedEntry(entry: OTPEntry) {
-      for (const hash of this.$store.getters["accounts/matchedEntries"]) {
-        if (entry.hash === hash) {
-          return true;
-        }
-      }
-      return false;
-    },
     isSearchedEntry(entry: OTPEntry) {
       if (this.searchText === "") {
         return true;
@@ -102,10 +95,9 @@ export default Vue.extend({
     isEntryVisible(entry: OTPEntry) {
       return (
         this.isSearchedEntry(entry) &&
-        (entry.pinned ||
-          !this.shouldFilter ||
+        (!this.shouldFilter ||
           !this.filter ||
-          this.isMatchedEntry(entry))
+          this.matchedEntries.includes(entry.hash))
       );
     },
     getTabindex(entry: OTPEntry) {

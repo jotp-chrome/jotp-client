@@ -1,12 +1,14 @@
 # JOTP Privacy Policy
 
-Effective December 1, 2026
+Updated December 3, 2026
 
 JOTP is Jancee Wang’s Chrome extension for generating two-step verification codes. JOTP has no developer-operated backend, accounts, analytics or advertising.
 
 ## Verification data
 
-JOTP processes the account labels, issuers, one-time-code secrets and settings you enter or import. It generates verification codes on your device and stores entries in local extension storage. You can set an extension password to encrypt saved entries. When you upgrade from an older version that used Browser Data Sync, JOTP can copy existing entries and encryption metadata into local storage.
+JOTP processes the account labels, issuers, one-time-code secrets and settings you enter or import. It generates verification codes on your device and stores entries in local extension storage. You can set an extension password to encrypt saved entries.
+
+In earlier versions, turning on Browser Data Sync transfers stored entries and settings through Chrome Sync to your other signed-in Chrome installations. When you upgrade from one of these versions, JOTP can copy existing entries and encryption metadata into local storage. Previously synced data can remain available to older versions through Chrome Sync.
 
 JOTP can read a backup file that you select and create a backup file that you choose to download. Plain-text backup files contain the secrets used to generate codes. With an extension password set, JOTP also offers a password-protected backup.
 
@@ -16,7 +18,7 @@ If you choose to share your connection through Chrome Sync, Google Chrome Sync t
 
 ## Website access
 
-When you start a QR scan, JOTP captures the active browser tab and processes that image locally to read the selected code. With Smart Filter enabled, JOTP uses the current site address to match relevant entries. When you invoke autofill, JOTP inserts the matched one-time code into the active page. JOTP does not collect or retain a browsing history.
+When you start a QR scan, JOTP captures the active browser tab and processes that image locally to read the selected code. With website filtering enabled, JOTP compares the current tab's domain with saved issuer labels in your browser. When you invoke autofill, JOTP inserts the matched one-time code into the active page. JOTP does not collect or retain a browsing history.
 
 If you allow clock synchronization, JOTP makes an HTTPS request to Google to obtain the server time. The request does not include verification entries, secrets or codes.
 

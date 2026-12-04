@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+// ignore: deprecated_member_use
+import 'package:flutter/cupertino.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -80,6 +84,52 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isApple(context)) {
+      return _AppleForm(
+        title: 'Cloudflare 同步',
+        submit: _editing ? '连接' : '完成',
+        onSubmit: _editing
+            ? _save
+            : () => Navigator.of(context).pop(SetAutomatic(_automatic)),
+        children: [
+          CupertinoFormSection.insetGrouped(
+            children: [
+              if (_editing) ...[
+                _appleField('Worker 地址', _address, keyboard: TextInputType.url),
+                _appleField('服务令牌', _token, secret: true),
+                _appleField('加密密钥', _key, secret: true),
+              ] else
+                CupertinoFormRow(
+                  child: Text(widget.connection!.endpoint.origin),
+                ),
+              CupertinoFormRow(
+                prefix: const Text('自动同步'),
+                child: CupertinoSwitch(
+                  value: _automatic,
+                  onChanged: (value) => setState(() => _automatic = value),
+                ),
+              ),
+            ],
+          ),
+          if (!_editing) ...[
+            CupertinoButton(
+              onPressed: () => setState(() => _editing = true),
+              child: const Text('修改连接'),
+            ),
+            CupertinoButton(
+              onPressed: () => Navigator.of(context).pop(const Disconnect()),
+              child: Text(
+                '断开连接',
+                style: TextStyle(
+                  color: CupertinoColors.systemRed.resolveFrom(context),
+                ),
+              ),
+            ),
+          ],
+          if (_error != null) _appleError(context, _error!),
+        ],
+      );
+    }
     return AlertDialog(
       title: const Text('Cloudflare 同步'),
       scrollable: true,
@@ -263,6 +313,52 @@ class _EntryDialogState extends State<EntryDialog> {
   @override
   Widget build(BuildContext context) {
     final counterBased = _type == 'hotp' || _type == 'hhex';
+    if (_isApple(context)) {
+      return _AppleForm(
+        title: widget.entry == null ? '添加账户' : '编辑账户',
+        submit: '保存',
+        onSubmit: _save,
+        children: [
+          CupertinoButton(onPressed: _paste, child: const Text('粘贴 OTP 链接')),
+          CupertinoFormSection.insetGrouped(
+            children: [
+              _appleField('服务', _issuer),
+              _appleField('账户', _account),
+              _appleField('OTP 密钥', _secret, secret: true),
+            ],
+          ),
+          CupertinoFormSection.insetGrouped(
+            children: [
+              _appleChoice('类型', _type, const {
+                'totp': 'TOTP',
+                'hotp': 'HOTP',
+                'steam': 'Steam',
+                'battle': 'Battle.net',
+                'hex': '十六进制 TOTP',
+                'hhex': '十六进制 HOTP',
+              }, (value) => setState(() => _type = value)),
+              _appleChoice('算法', _algorithm, {
+                for (final name in otpAlgorithms) name: name,
+              }, (value) => setState(() => _algorithm = value)),
+              if (_type != 'steam' && _type != 'battle')
+                _appleField('位数', _digits, keyboard: TextInputType.number),
+              if (counterBased)
+                _appleField('计数器', _counter, keyboard: TextInputType.number)
+              else
+                _appleField('周期（秒）', _period, keyboard: TextInputType.number),
+              CupertinoFormRow(
+                prefix: const Text('置顶'),
+                child: CupertinoSwitch(
+                  value: _pinned,
+                  onChanged: (value) => setState(() => _pinned = value),
+                ),
+              ),
+            ],
+          ),
+          if (_error != null) _appleError(context, _error!),
+        ],
+      );
+    }
     return AlertDialog(
       title: Text(widget.entry == null ? '添加账户' : '编辑账户'),
       scrollable: true,
@@ -351,4 +447,155 @@ class _EntryDialogState extends State<EntryDialog> {
       ],
     );
   }
+
+  Widget _appleChoice(
+    String label,
+    String selected,
+    Map<String, String> options,
+    ValueChanged<String> onChanged,
+  ) {
+    return CupertinoFormRow(
+      prefix: Text(label),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: () async {
+          final value = await showCupertinoModalPopup<String>(
+            context: context,
+            semanticsDismissible: true,
+            builder: (context) => CupertinoActionSheet(
+              title: Text(label),
+              actions: [
+                for (final option in options.entries)
+                  CupertinoActionSheetAction(
+                    isDefaultAction: option.key == selected,
+                    onPressed: () => Navigator.pop(context, option.key),
+                    child: Text(option.value),
+                  ),
+              ],
+              cancelButton: CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('取消'),
+              ),
+            ),
+          );
+          if (mounted && value != null) onChanged(value);
+        },
+        child: Text(options[selected] ?? selected, textAlign: TextAlign.end),
+      ),
+    );
+  }
+}
+
+Widget _appleField(
+  String label,
+  TextEditingController controller, {
+  bool secret = false,
+  TextInputType? keyboard,
+}) => CupertinoTextFormFieldRow(
+  prefix: Text(label),
+  controller: controller,
+  obscureText: secret,
+  autocorrect: false,
+  enableSuggestions: !secret,
+  keyboardType: keyboard,
+  inputFormatters: keyboard == TextInputType.number
+      ? [FilteringTextInputFormatter.digitsOnly]
+      : null,
+);
+
+Widget _appleError(BuildContext context, String error) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+  child: Text(
+    error,
+    style: TextStyle(color: CupertinoColors.systemRed.resolveFrom(context)),
+  ),
+);
+
+class _AppleForm extends StatelessWidget {
+  const _AppleForm({
+    required this.title,
+    required this.submit,
+    required this.onSubmit,
+    required this.children,
+  });
+
+  final String title;
+  final String submit;
+  final VoidCallback onSubmit;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final desktop = Theme.of(context).platform == TargetPlatform.macOS;
+    return SafeArea(
+      top: desktop,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: LayoutBuilder(
+          builder: (context, size) => Align(
+            alignment: desktop ? Alignment.center : Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: SizedBox(
+                height: desktop
+                    ? math.min(size.maxHeight * .9, 510)
+                    : size.maxHeight * .9,
+                child: CupertinoPopupSurface(
+                  child: ColoredBox(
+                    color: CupertinoColors.systemGroupedBackground.resolveFrom(
+                      context,
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            CupertinoButton(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('取消'),
+                            ),
+                            Expanded(
+                              child: Text(
+                                title,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            CupertinoButton(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              onPressed: onSubmit,
+                              child: Text(submit),
+                            ),
+                          ],
+                        ),
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            children: children,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+bool _isApple(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 }

@@ -10,7 +10,7 @@ export class Menu implements Module {
       state: {
         zoom: Number(UserSettings.items.zoom) || 100,
         useAutofill: UserSettings.items.autofill === true,
-        smartFilter: UserSettings.items.smartFilter === true,
+        smartFilter: UserSettings.items.smartFilter !== false,
         enableContextMenu: UserSettings.items.enableContextMenu === true,
         theme: UserSettings.items.theme || (isSafari ? "flat" : "normal"),
         autolock: Number(UserSettings.items.autolock) || 30,

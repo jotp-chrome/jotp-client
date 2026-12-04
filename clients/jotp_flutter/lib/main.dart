@@ -2,9 +2,13 @@ import 'dart:async';
 
 // Use the SDK renderer so the Apple clients can build with the bundled UI.
 // ignore: deprecated_member_use
+import 'package:flutter/cupertino.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'src/apple_layout.dart';
+import 'src/apple_vault.dart';
 import 'src/dialogs.dart';
 import 'src/models.dart';
 import 'src/otp.dart';
@@ -32,6 +36,16 @@ class JotpApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
+      builder: (context, child) {
+        final platform = Theme.of(context).platform;
+        return platform == TargetPlatform.iOS ||
+                platform == TargetPlatform.macOS
+            ? AppleSurface(
+                desktop: platform == TargetPlatform.macOS,
+                child: child!,
+              )
+            : child!;
+      },
       home: _VaultScreen(openStore: openStore),
     );
   }
@@ -59,6 +73,9 @@ class _VaultScreenState extends State<_VaultScreen>
   String _filter = '';
 
   bool get _busy => _loading || _pending != 0;
+  bool get _iphone => Theme.of(context).platform == TargetPlatform.iOS;
+  bool get _desktop => Theme.of(context).platform == TargetPlatform.macOS;
+  bool get _apple => _iphone || _desktop;
 
   @override
   void initState() {
@@ -150,9 +167,8 @@ class _VaultScreenState extends State<_VaultScreen>
   Future<void> _settings() async {
     final state = _vault?.state;
     if (state == null) return;
-    final action = await showDialog<ConnectionAction>(
-      context: context,
-      builder: (_) => ConnectionDialog(
+    final action = await _form<ConnectionAction>(
+      (_) => ConnectionDialog(
         connection: state.connection,
         automatic: state.automatic,
       ),
@@ -177,10 +193,7 @@ class _VaultScreenState extends State<_VaultScreen>
   Future<void> _edit([String? id]) async {
     final entry = id == null ? null : _vault?.state.entries[id];
     if (id != null && entry == null) return;
-    final edited = await showDialog<OtpEntry>(
-      context: context,
-      builder: (_) => EntryDialog(entry: entry),
-    );
+    final edited = await _form<OtpEntry>((_) => EntryDialog(entry: entry));
     if (edited != null && mounted) {
       await _run(
         (vault) => vault.saveEntry(id ?? newEntryId(), edited, basedOn: entry),
@@ -189,23 +202,31 @@ class _VaultScreenState extends State<_VaultScreen>
     }
   }
 
+  Future<T?> _form<T>(WidgetBuilder builder) {
+    if (_iphone) {
+      return showCupertinoModalPopup<T>(
+        context: context,
+        builder: builder,
+        semanticsDismissible: true,
+      );
+    }
+    if (_desktop) {
+      return showCupertinoDialog<T>(
+        context: context,
+        builder: builder,
+        barrierDismissible: true,
+      );
+    }
+    return showDialog<T>(context: context, builder: builder);
+  }
+
   Future<void> _delete(String id, OtpEntry entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除账户'),
-        content: Text('删除「${entry.title}」？连接的其他设备会在同步后移除此条目。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除'),
-          ),
-        ],
-      ),
+    final confirmed = await _confirm(
+      '删除账户',
+      '删除「${entry.title}」？连接的其他设备会在同步后移除此条目。',
+      '取消',
+      '删除',
+      destructive: true,
     );
     if (confirmed == true && mounted) {
       await _run((vault) => vault.deleteEntry(id), syncAfter: true);
@@ -214,24 +235,11 @@ class _VaultScreenState extends State<_VaultScreen>
 
   Future<void> _resolve(String id, EntryConflict conflict) async {
     final local = _vault?.state.entries[id];
-    final choice = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('选择保留的版本'),
-        content: Text(
-          '本机  ${local?.title ?? '已删除'}\n云端  ${conflict.cloud?.title ?? '已删除'}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('保留本机'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('使用云端'),
-          ),
-        ],
-      ),
+    final choice = await _confirm(
+      '选择保留的版本',
+      '本机  ${local?.title ?? '已删除'}\n云端  ${conflict.cloud?.title ?? '已删除'}',
+      '保留本机',
+      '使用云端',
     );
     if (choice != null && mounted) {
       await _run((vault) async {
@@ -239,6 +247,54 @@ class _VaultScreenState extends State<_VaultScreen>
         await vault.synchronize();
       });
     }
+  }
+
+  Future<bool?> _confirm(
+    String title,
+    String message,
+    String left,
+    String right, {
+    bool destructive = false,
+  }) {
+    if (_apple) {
+      return showCupertinoDialog<bool>(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () =>
+                  Navigator.pop(context, destructive ? null : false),
+              child: Text(left),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: !destructive,
+              isDestructiveAction: destructive,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(right),
+            ),
+          ],
+        ),
+      );
+    }
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, destructive ? null : false),
+            child: Text(left),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(right),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _nextCode(String id) => _run((vault) async {
@@ -255,6 +311,10 @@ class _VaultScreenState extends State<_VaultScreen>
   Future<void> _copy(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
+    if (_apple) {
+      if (_iphone) await HapticFeedback.selectionClick();
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('已复制验证码'), duration: Duration(seconds: 2)),
     );
@@ -263,6 +323,26 @@ class _VaultScreenState extends State<_VaultScreen>
   @override
   Widget build(BuildContext context) {
     final state = _vault?.state;
+    if (_apple) {
+      return AppleVault(
+        desktop: _desktop,
+        vault: state,
+        entries: state == null ? const [] : _filteredEntries(state),
+        busy: _busy,
+        problem: _problem,
+        clock: _clock,
+        codeAt: _codeAt,
+        onSearch: (value) => setState(() => _filter = value),
+        onRetry: _load,
+        onSettings: _settings,
+        onSync: _sync,
+        onEdit: _edit,
+        onDelete: _delete,
+        onResolve: _resolve,
+        onGenerate: _nextCode,
+        onCopy: _copy,
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('JOTP'),
@@ -313,25 +393,28 @@ class _VaultScreenState extends State<_VaultScreen>
     );
   }
 
+  List<MapEntry<String, OtpEntry>> _filteredEntries(VaultSnapshot state) {
+    final query = _filter.trim().toLowerCase();
+    return state.entries.entries
+        .where(
+          (item) => '${item.value.issuer} ${item.value.account}'
+              .toLowerCase()
+              .contains(query),
+        )
+        .toList()
+      ..sort((left, right) {
+        if (left.value.pinned != right.value.pinned) {
+          return left.value.pinned ? -1 : 1;
+        }
+        return left.value.title.toLowerCase().compareTo(
+          right.value.title.toLowerCase(),
+        );
+      });
+  }
+
   Widget _accounts(VaultSnapshot state) {
     final colors = Theme.of(context).colorScheme;
-    final query = _filter.trim().toLowerCase();
-    final entries =
-        state.entries.entries
-            .where(
-              (item) => '${item.value.issuer} ${item.value.account}'
-                  .toLowerCase()
-                  .contains(query),
-            )
-            .toList()
-          ..sort((left, right) {
-            if (left.value.pinned != right.value.pinned) {
-              return left.value.pinned ? -1 : 1;
-            }
-            return left.value.title.toLowerCase().compareTo(
-              right.value.title.toLowerCase(),
-            );
-          });
+    final entries = _filteredEntries(state);
     final host = state.connection?.endpoint.host;
     return SafeArea(
       child: Center(
@@ -417,21 +500,22 @@ class _VaultScreenState extends State<_VaultScreen>
     );
   }
 
+  String? _codeAt(String id, OtpEntry entry, DateTime now) {
+    if (!isValidOtpSecret(entry)) return null;
+    if (!entry.counterBased) return generateOtp(entry, now);
+    final generated = _hotp[id];
+    return generated?.next == entry.counter && generated?.secret == entry.secret
+        ? generated?.code
+        : null;
+  }
+
   Widget _entryCard(String id, OtpEntry entry) {
     final theme = Theme.of(context);
     return ValueListenableBuilder(
       valueListenable: _clock,
       builder: (context, now, _) {
-        final generated = _hotp[id];
         final valid = isValidOtpSecret(entry);
-        final code = !valid
-            ? null
-            : entry.counterBased
-            ? (generated?.next == entry.counter &&
-                      generated?.secret == entry.secret
-                  ? generated?.code
-                  : null)
-            : generateOtp(entry, now);
+        final code = _codeAt(id, entry, now);
         final remaining = entry.period - otpSeconds(now) % entry.period;
         return Card(
           margin: const EdgeInsets.only(bottom: 10),
