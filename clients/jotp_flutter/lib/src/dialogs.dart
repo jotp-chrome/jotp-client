@@ -5,9 +5,12 @@ import 'package:flutter/cupertino.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
+import 'connection_qr.dart';
 import 'models.dart';
 import 'otp.dart';
+import 'qr_scan_page.dart';
 
 String problemText(VaultProblem problem) => switch (problem) {
   VaultProblem.address => '请输入 Worker 的 HTTPS 根地址。',
@@ -82,6 +85,86 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
     }
   }
 
+  Future<void> _scan() async {
+    final value = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScanPage()),
+    );
+    if (!mounted || value == null) return;
+    try {
+      final connection = decodeConnectionQr(value);
+      setState(() {
+        _address.text = connection.endpoint.origin;
+        _token.text = connection.token;
+        _key.text = connection.encryptionKey;
+        _editing = true;
+        _error = null;
+      });
+    } on VaultException catch (error) {
+      setState(() => _error = problemText(error.problem));
+    } catch (_) {
+      setState(() => _error = '二维码不是有效的 JOTP 同步配置。');
+    }
+  }
+
+  void _showQr() {
+    final connection = widget.connection;
+    if (connection == null) return;
+    final data = encodeConnectionQr(connection);
+    if (_isApple(context)) {
+      showCupertinoDialog<void>(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: const Text('同步配置二维码'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                color: CupertinoColors.white,
+                padding: const EdgeInsets.all(12),
+                child: QrImageView(data: data, size: 240),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                '包含 Worker 地址、服务令牌和加密密钥，请勿截图分享。',
+                style: TextStyle(fontSize: 13),
+              ),
+            ],
+          ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('关闭'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('同步配置二维码'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            QrImageView(data: data, size: 240, backgroundColor: Colors.white),
+            const SizedBox(height: 10),
+            const Text(
+              '包含 Worker 地址、服务令牌和加密密钥，请勿截图分享。',
+              style: TextStyle(fontSize: 13),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isApple(context)) {
@@ -92,6 +175,16 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
             ? _save
             : () => Navigator.of(context).pop(SetAutomatic(_automatic)),
         children: [
+          if (_editing)
+            CupertinoButton(
+              onPressed: _scan,
+              child: const Text('扫码导入配置'),
+            )
+          else
+            CupertinoButton(
+              onPressed: _showQr,
+              child: const Text('显示配置二维码'),
+            ),
           CupertinoFormSection.insetGrouped(
             children: [
               if (_editing) ...[
@@ -139,6 +232,12 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_editing)
+              TextButton.icon(
+                onPressed: _scan,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('扫码导入配置'),
+              ),
             if (_editing) ...[
               TextField(
                 key: const Key('worker-address'),
@@ -175,6 +274,11 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
               Wrap(
                 spacing: 8,
                 children: [
+                  TextButton.icon(
+                    onPressed: _showQr,
+                    icon: const Icon(Icons.qr_code_2),
+                    label: const Text('显示配置二维码'),
+                  ),
                   TextButton(
                     onPressed: () => setState(() => _editing = true),
                     child: const Text('修改连接'),
