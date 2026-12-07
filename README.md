@@ -6,7 +6,7 @@ JOTP supports OTP generation, QR scanning, local backup files, password protecti
 
 ## Private sync
 
-JOTP syncs OTP entries through your own [Cloudflare Worker](sync-worker/README.md). Open JOTP’s preferences and select **Private sync**. On the first device, enter your Worker’s HTTPS address and service token, then generate a separate encryption key.
+JOTP syncs OTP entries through your own [Cloudflare Worker](https://github.com/jancee/jotp-sync). Open JOTP’s preferences and select **Private sync**. On the first device, enter your Worker’s HTTPS address and service token, then generate a separate encryption key. The Worker source, deployment instructions and protocol notes live in the private `jotp-sync` repository; this client repository does not carry a second copy.
 
 In Chrome, choose a connection passphrase to share the connection through Chrome Sync. Chrome Sync transfers the Worker address along with an encrypted copy of the service token and encryption key. On another Chrome installation using the same extension ID and signed-in profile with extension sync enabled, open **Private sync**, enter the connection passphrase and grant access to the Worker. Automatic OTP sync resumes from the Worker.
 
