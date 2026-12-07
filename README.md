@@ -1,12 +1,14 @@
 # JOTP
 
+Project overview and usage guide: [jotp-chrome/jotp](https://github.com/jotp-chrome/jotp).
+
 JOTP generates two-step verification codes in Chrome.
 
 JOTP supports OTP generation, QR scanning, local backup files, password protection and private Cloudflare sync.
 
 ## Private sync
 
-JOTP syncs OTP entries through your own [Cloudflare Worker](https://github.com/jancee/jotp-sync). Open JOTP’s preferences and select **Private sync**. On the first device, enter your Worker’s HTTPS address and service token, then generate a separate encryption key. The Worker source, deployment instructions and protocol notes live in the private `jotp-sync` repository; this client repository does not carry a second copy.
+JOTP syncs OTP entries through your own [Cloudflare Worker](https://github.com/jotp-chrome/jotp-worker). Open JOTP’s preferences and select **Private sync**. On the first device, enter your Worker’s HTTPS address and service token, then generate a separate encryption key. The Worker source, deployment instructions and protocol notes live in the private `jotp-worker` repository; this client repository does not carry a second copy.
 
 In Chrome, choose a connection passphrase to share the connection through Chrome Sync. Chrome Sync transfers the Worker address along with an encrypted copy of the service token and encryption key. On another Chrome installation using the same extension ID and signed-in profile with extension sync enabled, open **Private sync**, enter the connection passphrase and grant access to the Worker. Automatic OTP sync resumes from the Worker.
 
@@ -15,11 +17,6 @@ An upgrade copies an existing Browser Data Sync vault to local storage once. Cop
 Automatic sync runs when Chrome starts, when JOTP or its settings open, when you unlock a protected vault, and after saved entry changes. Use **Sync now** to sync immediately. Unlock a password-protected JOTP vault before connecting it to Private sync. Sync pauses while this vault is locked. Changes to different entries sync independently. If two devices edit the same entry, review the conflict in Private sync and choose the version to keep.
 
 
-| Setting | Value |
-| --- | --- |
-| Worker address | `https://jotp-sync.wjingxi.com` |
-| Service token | `***REMOVED***` |
-| Encryption key | `***REMOVED***` |
 
 ## iOS and macOS
 

@@ -16,13 +16,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jancee/jancee-chrome-authenticator.git"
+    "url": "git+https://github.com/jotp-chrome/jotp-client.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/jancee/jancee-chrome-authenticator/issues"
+    "url": "https://github.com/jotp-chrome/jotp-client/issues"
   },
-  "homepage": "https://github.com/jancee/jancee-chrome-authenticator#readme",
+  "homepage": "https://github.com/jotp-chrome/jotp-client#readme",
   "devDependencies": {
     "@types/argon2-browser": "^1.18.1",
     "@types/chai": "^4.2.14",
