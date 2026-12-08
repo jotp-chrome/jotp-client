@@ -16,8 +16,6 @@ An upgrade copies an existing Browser Data Sync vault to local storage once. Cop
 
 Automatic sync runs when Chrome starts, when JOTP or its settings open, when you unlock a protected vault, and after saved entry changes. Use **Sync now** to sync immediately. Unlock a password-protected JOTP vault before connecting it to Private sync. Sync pauses while this vault is locked. Changes to different entries sync independently. If two devices edit the same entry, review the conflict in Private sync and choose the version to keep.
 
-
-
 ## iOS and macOS
 
 The [Flutter client](clients/jotp_flutter/README.md) uses the same Cloudflare Worker and encryption key as the browser extension. Both Apple apps generate codes locally and synchronize individual entries using the same vault protocol.
