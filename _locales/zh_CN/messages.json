@@ -1,6 +1,6 @@
 {
   "private_sync": {
-    "message": "私有同步"
+    "message": "Cloudflare 同步"
   },
   "private_sync_intro": {
     "message": "连接你自己的 Cloudflare Worker，在设备间同步 OTP 条目。"
@@ -81,13 +81,13 @@
     "message": "Worker 返回的数据校验失败。请检查 Worker 版本和存储。"
   },
   "private_sync_error_policy": {
-    "message": "当前浏览器的 JOTP 管理策略禁止私有同步。"
+    "message": "当前浏览器的 JOTP 管理策略禁止 Cloudflare 同步。"
   },
   "private_sync_error_storage": {
     "message": "无法读取或更新本机账户或同步配置。"
   },
   "private_sync_error_locked": {
-    "message": "请在此设备解锁 JOTP，以继续私有同步。"
+    "message": "请在此设备解锁 JOTP，以继续 Cloudflare 同步。"
   },
   "private_sync_error_conflict": {
     "message": "冲突状态已变化，请刷新并检查最新版本。"

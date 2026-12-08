@@ -30,9 +30,6 @@
       <option value="20">20%</option>
     </a-select-input>
     <a-toggle-input :label="i18n.use_autofill" v-model="useAutofill" />
-    <a-button v-if="privateSyncAvailable" @click="openPrivateSync()">{{
-      i18n.private_sync
-    }}</a-button>
     <a-toggle-input :label="i18n.smart_filter" v-model="smartFilter" />
     <a-toggle-input
       :label="i18n.enable_context_menu"
@@ -60,7 +57,6 @@
 <script lang="ts">
 import Vue from "vue";
 import { isFirefox, isSafari } from "../../browser";
-import { supportsPrivateSync } from "../../models/private-sync-messages";
 
 export default Vue.extend({
   computed: {
@@ -130,12 +126,9 @@ export default Vue.extend({
     },
   },
   data() {
-    return { privateSyncAvailable: supportsPrivateSync() };
+    return {};
   },
   methods: {
-    openPrivateSync() {
-      void chrome.runtime.openOptionsPage();
-    },
     popOut() {
       let windowType;
       if (isFirefox) {

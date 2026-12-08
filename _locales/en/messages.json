@@ -1,6 +1,6 @@
 {
   "private_sync": {
-    "message": "Private sync"
+    "message": "Cloudflare sync"
   },
   "private_sync_intro": {
     "message": "Connect to your own Cloudflare Worker to sync your OTP entries."
@@ -81,13 +81,13 @@
     "message": "The Worker returned data JOTP could not validate. Check the Worker version and vault."
   },
   "private_sync_error_policy": {
-    "message": "Your browser’s JOTP policy prevents private sync."
+    "message": "Your browser’s JOTP policy prevents Cloudflare sync."
   },
   "private_sync_error_storage": {
     "message": "JOTP could not read or update the local vault or sync settings."
   },
   "private_sync_error_locked": {
-    "message": "Unlock JOTP on this device to continue private sync."
+    "message": "Unlock JOTP on this device to continue Cloudflare sync."
   },
   "private_sync_error_conflict": {
     "message": "This conflict has changed. Refresh and review the latest versions."

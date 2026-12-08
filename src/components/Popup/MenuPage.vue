@@ -26,6 +26,13 @@
           <span><IconExchange /></span>{{ i18n.backup }}
         </p>
         <p
+          v-if="privateSyncAvailable"
+          v-bind:title="i18n.private_sync"
+          v-on:click="openCloudflareSync()"
+        >
+          <span><IconGlobe /></span>{{ i18n.private_sync }}
+        </p>
+        <p
           v-bind:title="i18n.security"
           v-on:click="showInfo('SetPasswordPage')"
         >
@@ -54,18 +61,21 @@ import { syncTimeWithGoogle } from "../../syncTime";
 
 import IconArrowLeft from "../../../svg/arrow-left.svg";
 import IconExchange from "../../../svg/exchange.svg";
+import IconGlobe from "../../../svg/globe.svg";
 import IconLock from "../../../svg/lock.svg";
 import IconSync from "../../../svg/sync.svg";
 import IconWrench from "../../../svg/wrench.svg";
 import IconAdvisor from "../../../svg/lightbulb.svg";
 import IconClipboardCheck from "../../../svg/clipboard-check.svg";
 import { isSafari } from "../../browser";
+import { supportsPrivateSync } from "../../models/private-sync-messages";
 import { UserSettings } from "../../models/settings";
 
 export default Vue.extend({
   components: {
     IconArrowLeft,
     IconExchange,
+    IconGlobe,
     IconLock,
     IconSync,
     IconWrench,
@@ -77,6 +87,9 @@ export default Vue.extend({
       get(): boolean {
         return !isSafari;
       },
+    },
+    privateSyncAvailable(): boolean {
+      return supportsPrivateSync();
     },
   },
   methods: {
@@ -93,6 +106,11 @@ export default Vue.extend({
       this.$store.commit("style/showInfo");
       this.$store.commit("currentView/changeView", tab);
       return;
+    },
+    openCloudflareSync() {
+      void chrome.tabs.create({
+        url: chrome.runtime.getURL("view/options.html"),
+      });
     },
     syncClock() {
       chrome.permissions.request(

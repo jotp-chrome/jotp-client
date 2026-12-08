@@ -1,5 +1,7 @@
+/// <reference types="chrome" />
 import "mocha";
 import { assert } from "chai";
+import * as sinon from "sinon";
 import { createLocalVue, mount } from "@vue/test-utils";
 import Vuex from "vuex";
 import MenuPage from "../../../components/Popup/MenuPage.vue";
@@ -15,6 +17,7 @@ localVue.prototype.i18n = {
   security: "Security",
   sync_clock: "Sync clock",
   resize_popup_page: "Preferences",
+  private_sync: "Cloudflare sync",
   feedback: "Feedback",
   translate: "Translate",
   source: "Source",
@@ -32,6 +35,7 @@ describe("MenuPage", () => {
       "Advisor",
       "Permissions",
       "Backup",
+      "Cloudflare sync",
       "Security",
       "Sync clock",
       "Preferences",
@@ -66,6 +70,23 @@ describe("MenuPage", () => {
     await wrapper.find('[title="Preferences"]').trigger("click");
 
     assert.equal(view.state.info, "PreferencesPage");
+    wrapper.destroy();
+  });
+
+  it("opens Cloudflare sync in a settings tab", async () => {
+    const tabsCreate = sinon
+      .stub(chrome.tabs, "create")
+      .resolves({} as chrome.tabs.Tab);
+    const wrapper = mount(MenuPage, { localVue });
+
+    await wrapper.find('[title="Cloudflare sync"]').trigger("click");
+
+    assert.isTrue(tabsCreate.calledOnce);
+    assert.equal(
+      tabsCreate.firstCall.args[0]?.url,
+      chrome.runtime.getURL("view/options.html")
+    );
+    tabsCreate.restore();
     wrapper.destroy();
   });
 });

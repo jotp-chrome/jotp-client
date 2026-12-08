@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "disableBackup": {
-      "title": "Disable private sync",
+      "title": "Disable Cloudflare sync",
       "description": "Prevent JOTP from synchronizing entries or sharing connection settings.",
       "type": "boolean"
     },
@@ -13,7 +13,7 @@
     },
     "storageArea": {
       "title": "Legacy account storage area",
-      "description": "The previous storage location used for migration. A policy of 'sync' also blocks private sync connections.",
+      "description": "The previous storage location used for migration. A policy of 'sync' also blocks Cloudflare sync connections.",
       "type": "string"
     },
     "enforcePassword": {

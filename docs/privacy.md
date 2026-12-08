@@ -12,9 +12,9 @@ In earlier versions, turning on Browser Data Sync transfers stored entries and s
 
 JOTP can read a backup file that you select and create a backup file that you choose to download. Plain-text backup files contain the secrets used to generate codes. With an extension password set, JOTP also offers a password-protected backup.
 
-If you configure Private sync, JOTP sends encrypted OTP records and the metadata needed to track their versions to the HTTPS Worker you choose. JOTP keeps the encryption key and service token in this browser’s extension storage. When you set an extension password, JOTP encrypts these credentials with local password protection. The sync encryption key encrypts and decrypts records on your device. Disconnecting removes the connection from this browser. Individual entry deletions are synchronized to the Worker when you sync.
+If you configure Cloudflare sync, JOTP sends encrypted OTP records and the metadata needed to track their versions to the HTTPS Worker you choose. JOTP keeps the encryption key and service token in this browser’s extension storage. When you set an extension password, JOTP encrypts these credentials with local password protection. The sync encryption key encrypts and decrypts records on your device. Disconnecting removes the connection from this browser. Individual entry deletions are synchronized to the Worker when you sync.
 
-If you choose to share your connection through Chrome Sync, Google Chrome Sync transfers the Worker address and an encrypted copy of the service token and encryption key. JOTP encrypts these fields on your device using the connection passphrase you enter. You can remove the shared connection configuration in JOTP’s Private sync settings. OTP changes travel through your chosen Worker.
+If you choose to share your connection through Chrome Sync, Google Chrome Sync transfers the Worker address and an encrypted copy of the service token and encryption key. JOTP encrypts these fields on your device using the connection passphrase you enter. You can remove the shared connection configuration in JOTP’s Cloudflare sync settings. OTP changes travel through your chosen Worker.
 
 ## Website access
 
