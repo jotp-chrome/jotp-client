@@ -2,6 +2,12 @@
   "private_sync": {
     "message": "Cloudflare 同步"
   },
+  "private_sync_last_short": {
+    "message": "上次同步"
+  },
+  "private_sync_not_synced": {
+    "message": "尚未同步"
+  },
   "private_sync_intro": {
     "message": "连接你自己的 Cloudflare Worker，在设备间同步 OTP 条目。"
   },

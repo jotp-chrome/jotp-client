@@ -2,6 +2,12 @@
   "private_sync": {
     "message": "Cloudflare sync"
   },
+  "private_sync_last_short": {
+    "message": "Last sync"
+  },
+  "private_sync_not_synced": {
+    "message": "Not synced"
+  },
   "private_sync_intro": {
     "message": "Connect to your own Cloudflare Worker to sync your OTP entries."
   },

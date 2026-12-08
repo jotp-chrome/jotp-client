@@ -14,7 +14,7 @@ In Chrome, choose a connection passphrase to share the connection through Chrome
 
 An upgrade copies an existing Browser Data Sync vault to local storage once. Copies in the old storage area remain available for devices still running earlier builds. JOTP keeps new OTP data in local storage and transfers changes to the Worker as encrypted records. Browser preferences, display order and the JOTP unlock password stay on the device.
 
-Automatic sync runs when Chrome starts, when JOTP or its settings open, when you unlock a protected vault, and after saved entry changes. Use **Sync now** to sync immediately. Unlock a password-protected JOTP vault before connecting it to Cloudflare sync. Sync pauses while this vault is locked. Changes to different entries sync independently. If two devices edit the same entry, review the conflict in Cloudflare sync and choose the version to keep.
+Automatic sync runs when Chrome starts, when JOTP or its settings open, when you unlock a protected vault, and after saved entry changes. While JOTP is connected, it also checks for changes every 60 seconds. Use **Sync now** to sync immediately. Unlock a password-protected JOTP vault before connecting it to Cloudflare sync. Sync pauses while this vault is locked. Changes to different entries sync independently. If two devices edit the same entry, review the conflict in Cloudflare sync and choose the version to keep.
 
 ## iOS and macOS
 

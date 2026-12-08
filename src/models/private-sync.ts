@@ -429,11 +429,17 @@ export function schedulePrivateSync() {
   if (timer !== undefined) clearTimeout(timer);
   timer = setTimeout(() => {
     timer = undefined;
-    void enqueue(async () => {
-      const state = await getSyncState();
-      if (state?.config.automatic) await synchronize(state);
-    }).catch(() => undefined);
+    void runAutomaticSync();
   }, 600);
+}
+
+const PRIVATE_SYNC_ALARM = "privateSync";
+
+async function runAutomaticSync() {
+  await enqueue(async () => {
+    const state = await getSyncState();
+    if (state?.config.automatic) await synchronize(state);
+  }).catch(() => undefined);
 }
 
 export function registerPrivateSyncTriggers() {
@@ -444,6 +450,10 @@ export function registerPrivateSyncTriggers() {
       .catch(() => undefined);
   }
   chrome.runtime.onStartup.addListener(schedulePrivateSync);
+  chrome.alarms.create(PRIVATE_SYNC_ALARM, { periodInMinutes: 1 });
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === PRIVATE_SYNC_ALARM) void runAutomaticSync();
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (
       area === "local" &&

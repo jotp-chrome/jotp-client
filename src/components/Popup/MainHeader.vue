@@ -1,6 +1,14 @@
 <template>
   <div class="header">
-    <span v-on:dblclick="popOut()">{{ i18n.extName }}</span>
+    <div class="header-title" v-on:dblclick="popOut()">
+      <span class="header-name">{{ i18n.extName }}</span>
+      <span
+        v-if="syncStatusText"
+        class="header-sync"
+        v-bind:title="syncStatusTitle"
+        >{{ syncStatusText }}</span
+      >
+    </div>
     <div v-show="!isPopup()">
       <div
         class="icon"
@@ -72,6 +80,8 @@ import IconPencil from "../../../svg/pencil.svg";
 import IconCheck from "../../../svg/check.svg";
 import IconPlus from "../../../svg/plus.svg";
 import { isFirefox } from "../../browser";
+import { supportsPrivateSync } from "../../models/private-sync-messages";
+import { getSyncState } from "../../models/private-sync-storage";
 
 const computedPrototype = [
   mapState("style", ["style"]),
@@ -85,8 +95,54 @@ for (const module of computedPrototype) {
 }
 
 export default Vue.extend({
-  computed,
+  computed: {
+    ...computed,
+    privateSyncAvailable(): boolean {
+      return supportsPrivateSync();
+    },
+    syncStatusText(): string {
+      if (!this.syncConfigured) return "";
+      if (!this.lastSyncedAt) return this.i18n.private_sync_not_synced;
+      const time = new Date(this.lastSyncedAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      return `${this.i18n.private_sync_last_short} ${time}`;
+    },
+    syncStatusTitle(): string {
+      return this.lastSyncedAt
+        ? new Date(this.lastSyncedAt).toLocaleString()
+        : this.syncStatusText;
+    },
+  },
+  data() {
+    return {
+      syncConfigured: false,
+      lastSyncedAt: 0,
+      syncTimer: 0,
+    };
+  },
+  mounted() {
+    if (!this.privateSyncAvailable) return;
+    void this.refreshSyncStatus();
+    this.syncTimer = window.setInterval(() => {
+      void this.refreshSyncStatus();
+    }, 5000);
+  },
+  beforeDestroy() {
+    if (this.syncTimer) window.clearInterval(this.syncTimer);
+  },
   methods: {
+    async refreshSyncStatus() {
+      try {
+        const state = await getSyncState();
+        this.syncConfigured = !!state;
+        this.lastSyncedAt = state?.lastSyncedAt ?? 0;
+      } catch {
+        this.syncConfigured = false;
+        this.lastSyncedAt = 0;
+      }
+    },
     isPopup() {
       const params = new URLSearchParams(document.location.search.substring(1));
       return params.get("popup");

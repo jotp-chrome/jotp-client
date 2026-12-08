@@ -80,7 +80,8 @@ async function handleMessage(
   return true;
 }
 
-chrome.alarms.onAlarm.addListener(() => {
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name !== "autolock") return;
   chrome.storage.session.set({ cachedPassphrase: null, cachedKeyId: null });
   if (contentTab && contentTab.id) {
     chrome.tabs.sendMessage(contentTab.id, { action: "stopCapture" });
