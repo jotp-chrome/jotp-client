@@ -90,15 +90,20 @@ export async function decryptBackupData(
         continue;
       }
 
-      storageItem = {
-        ...unknownStorageItem,
-        ...JSON.parse(
-          CryptoJS.AES.decrypt(unknownStorageItem.data, decryptKey).toString(
-            CryptoJS.enc.Utf8
-          )
-        ),
-        encrypted: false,
-      };
+      try {
+        storageItem = {
+          ...unknownStorageItem,
+          ...JSON.parse(
+            CryptoJS.AES.decrypt(unknownStorageItem.data, decryptKey).toString(
+              CryptoJS.enc.Utf8
+            )
+          ),
+          encrypted: false,
+        };
+      } catch {
+        // A malformed encrypted record must not break the whole import.
+        continue;
+      }
     } else {
       storageItem = unknownStorageItem;
     }
